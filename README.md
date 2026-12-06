@@ -31,6 +31,11 @@
 
 ---
 
+> [!IMPORTANT]
+> **Divetracx has been discontinued.** We've joined forces with
+> [OpenDiving](https://opendiving.app) and are putting our development efforts
+> into it instead. Divetracx will no longer receive new features or updates.
+
 > [!TIP]
 > **Try it in ten seconds.** The
 > [read-only demo](https://divetracx.vercel.app/) runs entirely from seven

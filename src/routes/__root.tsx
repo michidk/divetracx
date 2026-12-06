@@ -17,10 +17,16 @@ export const Route = createRootRoute({
         name: 'description',
         content: 'A self-hosted canonical dive log with DiveMate and Garmin imports.',
       },
-      { property: 'og:image', content: 'https://divetracx.vercel.app/social-preview.png' },
+      {
+        property: 'og:image',
+        content: 'https://divetracx.vercel.app/social-preview.png',
+      },
       { property: 'og:image:width', content: '1280' },
       { property: 'og:image:height', content: '640' },
-      { property: 'og:image:alt', content: 'Divetracx: a self-hosted dive log with Garmin and DiveMate import' },
+      {
+        property: 'og:image:alt',
+        content: 'Divetracx: a self-hosted dive log with Garmin and DiveMate import',
+      },
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [
