@@ -732,7 +732,9 @@ export const externalRecordLinks = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    // The generated name exceeds PostgreSQL's 63-character identifier limit.
     primaryKey({
+      name: 'external_record_links_pkey',
       columns: [
         table.externalRecordId,
         table.canonicalEntityType,
