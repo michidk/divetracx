@@ -31,10 +31,12 @@
 
 ---
 
-> [!IMPORTANT]
-> **Divetracx has been discontinued.** We've joined forces with
-> [OpenDiving](https://opendiving.app) and are putting our development efforts
-> into it instead. Divetracx will no longer receive new features or updates.
+> [!TIP]
+> **Looking for a simple, hosted dive log?** We recommend
+> [OpenDiving](https://opendiving.app). Divetracx follows a different vision:
+> self-hosting, offline mode, deep integrations, and the needs of advanced
+> and technical divers. See [Project direction](#project-direction) for the
+> distinction between that vision and what is available today.
 
 > [!TIP]
 > **Try it in ten seconds.** The
@@ -61,6 +63,27 @@ then let incremental syncs pick up new dives — or skip the import entirely and
 log dives straight from the UI. Either way the data lives on your own
 PostgreSQL and storage, and you can export it again in the format of your
 choice.
+
+## Project direction
+
+OpenDiving and Divetracx serve different needs. We recommend OpenDiving if
+you want a simple, hosted solution without running your own infrastructure.
+Choose Divetracx if you want to self-host your logbook and need deep
+integrations and detailed records for advanced or technical diving.
+
+Divetracx's development priorities are:
+
+- Self-hosting and ownership of your data, storage, and deployment.
+- Offline mode for access to your logbook and dive logging without an
+  internet connection, including on boats and at remote dive sites.
+- Deep integrations with dive computers, existing logbooks, and other tools,
+  with reliable synchronization and portable data.
+- Detailed records for advanced and technical divers, including multiple
+  cylinders, gas mixes, decompression profiles, and computer events.
+
+These priorities guide development, not a promise that every capability is
+already available. Self-hosting and the integrations described below exist
+today. Offline mode is a development goal, not a currently supported feature.
 
 ## ✨ Why Divetracx
 

@@ -4,6 +4,27 @@ Divetracx is a self-hosted dive log built with Bun, TanStack Start, React 19,
 PostgreSQL, and Drizzle. Its first migration path imports DiveMate `.ddb`
 SQLite backups without making the application depend on DiveMate at runtime.
 
+## Product direction
+
+Divetracx is not discontinued or superseded by OpenDiving. The projects follow
+different visions. Recommend [OpenDiving](https://opendiving.app) to people who
+want a simple, hosted dive log without managing infrastructure.
+
+Divetracx targets self-hosting, offline mode, deep integrations, and advanced
+and technical divers. Use these priorities to guide product and architecture
+decisions:
+
+- Preserve ownership of data, storage, and deployment. Do not make a hosted
+  service mandatory for core logbook use.
+- Design toward offline access and dive logging without an internet
+  connection. Offline mode is a development goal, not a shipped feature.
+- Prefer deep, reliable integrations and portable data over dependence on
+  one vendor or source format.
+- Preserve the detail advanced and technical divers need, including multiple
+  cylinders, gas mixes, decompression profiles, and computer events.
+- Keep documentation explicit about current capabilities versus development
+  goals. Do not present the product vision as implemented functionality.
+
 ## Documentation
 
 `README.md` is the only user-facing document besides `charts/README.md` and
