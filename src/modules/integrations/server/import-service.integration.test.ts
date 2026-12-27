@@ -305,9 +305,12 @@ describe.skipIf(!enabled)('generic import service database contract', () => {
     expect(remaining.some((dive) => dive.maximumDepthMeters === '40.00')).toBe(false)
     expect(remaining.find((dive) => dive.id === manual?.id)?.siteId).toBe(site.id)
 
+    // Other test files read the first site they find, so leave none behind.
     await db
       .delete(externalRecords)
       .where(eq(externalRecords.integrationKey, OTHER_INTEGRATION_KEY))
+    await db.delete(dives)
+    await db.delete(diveSites).where(eq(diveSites.id, site.id))
   })
 
   test('records exports in run history and refuses undeclared abilities', async () => {
