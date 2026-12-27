@@ -62,23 +62,70 @@ choice.
 OpenDiving and Divetracx serve different needs.
 Choose Divetracx if you want to self-host your logbook and need deep
 integrations and detailed records for advanced or technical diving.
+Those needs are not exclusive to Divetracx: OpenDiving also supports
+self-hosting and technical diving. The comparison below describes the
+differences in their current workflows.
 
 Divetracx's development priorities are:
 
+- Integrations as a core product feature, connecting dive computers, existing
+  logbooks, and self-hosted services through reliable synchronization and
+  portable data.
 - Self-hosting and ownership of your data, storage, and deployment.
 - Offline mode for access to your logbook and dive logging without an
   internet connection, including on boats and at remote dive sites.
-- Deep integrations with dive computers, existing logbooks, and other tools,
-  with reliable synchronization and portable data.
 - Detailed records for advanced and technical divers, including multiple
   cylinders, gas mixes, decompression profiles, and computer events.
+- Dive-verification signatures, preserving imported signatures today and
+  adding a native signing workflow as a development goal.
 
 These priorities guide development, not a promise that every capability is
 already available. Self-hosting and the integrations described below exist
 today. Offline mode is a development goal, not a currently supported feature.
 
+### Integration-first roadmap and scope
+
+Integrations are not limited to one-time migrations. The aim is to connect
+the tools a diver already uses, including services outside dive logging.
+Today, DiveMate, Garmin, and Subsurface share an import connector contract,
+a static registry, and an import service with capability checks, entity
+selection, checkpoints, run history, and source provenance.
+
+That is an existing foundation, not a finished architecture for a large
+integration ecosystem. The architecture for many integrations, including
+photo providers and other workflows beyond imports, remains to be designed.
+There is no public plugin SDK or dynamic plugin-loading system today.
+
+- **Immich photo integration is planned.** Connect photos managed in a
+  self-hosted Immich instance to the logbook. Asset linking, synchronization,
+  and storage behavior still need a design; no Immich connector exists yet.
+  Immich will not be mandatory for core logbook use.
+- **Signatures already have partial support.** DiveMate signature images are
+  imported, stored separately from photos by kind, and shown on the dive's
+  detail page. Capturing new signatures in Divetracx is planned, not shipped.
+  Preserving an imported image is not the same as a native signing workflow.
+- **Marine-life tracking is deliberately out of scope.** Species catalogs,
+  sighting counts, and biodiversity features are not planned. Their absence
+  is a scope decision, not a backlog to copy from another logbook.
+
+### How it compares with OpenDiving
+
+Both projects support self-hosting, technical dive records, imports, exports,
+and MCP access. Divetracx focuses on an owner-operated logbook and ongoing
+integrations; OpenDiving also offers hosted operation, multi-account access,
+a broader file-import workflow, and separate computer recordings.
+
+See [the detailed feature comparison](comparison.md) for implemented workflows,
+source evidence, intentional exclusions, and proposed next steps. Offline
+operation, Immich integration, and native signature capture are Divetracx goals,
+not shipped advantages.
+
 ## ✨ Why Divetracx
 
+- 🔌 **Integrations are a core feature.** DiveMate, Garmin, and Subsurface
+  connect through a shared import foundation today. More integrations,
+  including Immich for photos, are planned; the architecture for a larger
+  ecosystem is still being designed.
 - 📥 **Import from multiple sources.** DiveMate `.ddb` backups (with photos and
   certification cards) and Garmin dive computers via the official FIT SDK.
 - 🔁 **Reliable ongoing sync.** Full imports are manual, validated, and
@@ -91,9 +138,12 @@ today. Offline mode is a development goal, not a currently supported feature.
   instead of an empty profile chart.
 - 🧩 **One canonical record.** Different source schemas map into one durable
   model with full provenance. Vendor IDs and raw payloads stay in a separate
-  integration layer, so your manual edits survive every re-import.
+  integration layer. Populated manual or merely matched records survive
+  enrichment, but changed source-produced fields can overwrite manual edits.
 - 📈 **Complete dive detail.** Profiles, tanks, gases, pressure, temperature,
   decompression ceiling, ppO₂, notes, ratings, and media in one place.
+- ✍️ **Keep dive signatures.** Signature images imported from DiveMate appear
+  separately from photos. Collecting new signatures in Divetracx is planned.
 - 🗺️ **Maps and statistics.** Interactive profiles, a site map with a
   click-to-pin coordinate picker, calendar activity, trends, personal records,
   and aggregate statistics.

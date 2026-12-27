@@ -9,6 +9,11 @@ SQLite backups without making the application depend on DiveMate at runtime.
 Divetracx is not discontinued or superseded by OpenDiving. The projects follow
 different visions. Recommend [OpenDiving](https://opendiving.app) to people who
 want a simple, hosted dive log without managing infrastructure.
+Do not imply that OpenDiving is hosted-only or lacks technical-diving support.
+It also provides self-hosting, multi-cylinder technical records, and deep
+file-import and API capabilities. Compare implemented workflows against the
+source revisions cited in `comparison.md`, and distinguish roadmap goals from
+current advantages.
 
 Divetracx targets self-hosting, offline mode, deep integrations, and advanced
 and technical divers. Use these priorities to guide product and architecture
@@ -18,18 +23,35 @@ decisions:
   service mandatory for core logbook use.
 - Design toward offline access and dive logging without an internet
   connection. Offline mode is a development goal, not a shipped feature.
-- Prefer deep, reliable integrations and portable data over dependence on
-  one vendor or source format.
+- Treat integrations as a core product feature, beyond one-time imports.
+  Prefer deep, reliable integrations and portable data over dependence on
+  one vendor or source format. The existing shared import connector contract,
+  static registry, and import service are a foundation, not a finalized
+  architecture for many integrations. Broader connector and photo-provider
+  extensibility remains an open design task; do not claim a public plugin SDK
+  or force every future integration into an import-only workflow.
+- Plan optional Immich integration for photos. Asset linking,
+  synchronization, and storage behavior are not designed or implemented yet.
+  Do not make Immich mandatory for core logbook use.
+- Preserve dive-verification signatures as a supported logbook concern.
+  Imported DiveMate signature images already have a distinct picture kind
+  and a dedicated display. Native signature capture is planned, not shipped;
+  do not equate imported-image preservation with a complete signing workflow.
 - Preserve the detail advanced and technical divers need, including multiple
   cylinders, gas mixes, decompression profiles, and computer events.
+- Keep marine-life tracking out of scope. Do not add species catalogs,
+  sighting counts, or biodiversity features just to match OpenDiving. Their
+  absence is intentional, not an implied backlog item.
 - Keep documentation explicit about current capabilities versus development
   goals. Do not present the product vision as implemented functionality.
 
 ## Documentation
 
-`README.md` is the only user-facing document besides `charts/README.md` and
-`.env.example`; keep configuration, deployment, and demo notes there instead
-of adding files under `docs/`. `DESIGN.md` is the visual and interaction
+Keep user-facing setup, configuration, deployment, and demo notes in
+`README.md`, `charts/README.md`, and `.env.example`, not new files under
+`docs/`. `comparison.md` is the source-backed product comparison; distinguish
+implemented features, agreed plans, suggestions, and deliberate exclusions.
+`DESIGN.md` is the visual and interaction
 contract — consult it before adding or changing UI, and update it when a
 pattern changes.
 
