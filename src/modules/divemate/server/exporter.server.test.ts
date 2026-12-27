@@ -62,7 +62,7 @@ describe('canonical DiveMate export', () => {
     const now = new Date('2026-09-01T12:00:00Z')
     const snapshot = {
       format: 'divetracx-backup',
-      version: 19,
+      version: 20,
       exportedAt: now.toISOString(),
       data: {
         agencies: [

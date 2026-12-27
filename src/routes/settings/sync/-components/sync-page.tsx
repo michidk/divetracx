@@ -393,9 +393,11 @@ function GarminAccountSection({ account }: { account: GarminAccount }) {
 function capabilitySummary(integration: Integration) {
   const capabilities = integration.descriptor.capabilities
   return [
+    capabilities.importSource === 'file' ? 'import from a file' : null,
+    capabilities.importSource === 'account' ? 'import from an account' : null,
     capabilities.fullImport ? 'full import' : null,
-    capabilities.incrementalImport ? 'incremental import' : null,
-    capabilities.export ? 'manual export' : 'no export',
+    capabilities.fileExport ? 'export to a file' : null,
+    capabilities.accountExport ? 'send to an account' : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -515,14 +517,15 @@ export function SyncPage({
         </p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">Integrations</h1>
         <p className="mt-3 max-w-3xl leading-7 text-muted-foreground">
-          External applications feed your canonical Divetracx logbook. Incremental imports
-          are one-way and idempotent; exports are separate, explicit manual actions.
+          Everything that brings records into your Divetracx logbook or sends them out.
+          Incremental imports are one-way and idempotent; exports are separate, explicit
+          manual actions.
         </p>
         <Link
           to="/settings/sync/logs"
           className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
         >
-          <ScrollText size={16} aria-hidden="true" /> View import history
+          <ScrollText size={16} aria-hidden="true" /> View run history
         </Link>
       </header>
 
@@ -574,7 +577,8 @@ export function SyncPage({
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
-                {key === 'subsurface' ? (
+                {integration.descriptor.capabilities.importSource ===
+                null ? null : key === 'subsurface' ? (
                   <SubsurfaceUploadButton
                     disabled={running !== null}
                     onStart={() => {
@@ -620,7 +624,7 @@ export function SyncPage({
                     {fullRunning ? 'Replacing…' : 'Full import'}
                   </Button>
                 ) : null}
-                {integration.descriptor.capabilities.export ? (
+                {integration.descriptor.capabilities.fileExport ? (
                   <a
                     href={`/api/export/${key}`}
                     download
@@ -629,11 +633,12 @@ export function SyncPage({
                     <Download size={16} aria-hidden="true" /> Export
                   </a>
                 ) : null}
-                {key === 'divemate' && integration.descriptor.capabilities.export ? (
+                {key === 'divemate' &&
+                integration.descriptor.capabilities.accountExport ? (
                   <Button
                     type="button"
                     variant="outline"
-                    disabled={!integration.configured.export || running !== null}
+                    disabled={!integration.configured.accountExport || running !== null}
                     onClick={() => void exportDiveMateToDrive()}
                   >
                     <UploadCloud
@@ -646,7 +651,8 @@ export function SyncPage({
                 ) : null}
               </div>
 
-              {!integration.configured.fullImport &&
+              {integration.descriptor.capabilities.importSource !== null &&
+              !integration.configured.fullImport &&
               !integration.configured.incrementalImport ? (
                 <p className="mt-4 text-sm text-amber-700">
                   Not configured on this server.
@@ -659,17 +665,19 @@ export function SyncPage({
               ) : null}
               {messages[key] ? <p className="mt-4 text-sm">{messages[key]}</p> : null}
               {key === 'garmin' ? <GarminAccountSection account={garminAccount} /> : null}
-              <EntitySelection
-                integrationKey={key as IntegrationKey}
-                displayName={integration.descriptor.displayName}
-                entities={integration.descriptor.entities}
-                disabledEntities={integration.disabledEntities}
-                disabled={running !== null}
-              />
+              {integration.descriptor.entities.length === 0 ? null : (
+                <EntitySelection
+                  integrationKey={key as IntegrationKey}
+                  displayName={integration.descriptor.displayName}
+                  entities={integration.descriptor.entities}
+                  disabledEntities={integration.disabledEntities}
+                  disabled={running !== null}
+                />
+              )}
               <div className="mt-5 border-t border-border pt-4 text-xs text-muted-foreground">
                 {integration.latestRun
-                  ? `${integration.latestRun.mode} import · ${integration.latestRun.status} · ${integration.latestRun.startedAt.toLocaleString()}`
-                  : 'No import has run yet.'}
+                  ? `${integration.latestRun.direction === 'export' ? 'export' : `${integration.latestRun.mode} import`} · ${integration.latestRun.status} · ${integration.latestRun.startedAt.toLocaleString()}`
+                  : 'Nothing has run yet.'}
               </div>
             </article>
           )

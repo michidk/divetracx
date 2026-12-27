@@ -107,7 +107,13 @@ describe.skipIf(!enabled)('manual gear-set mutations database contract', () => {
     await db.insert(integrations).values({
       key: INTEGRATION_KEY,
       displayName: 'Test gear mutation integration',
-      capabilities: { fullImport: true, incrementalImport: true, export: false },
+      capabilities: {
+        fullImport: true,
+        incrementalImport: true,
+        importSource: 'account',
+        fileExport: false,
+        accountExport: false,
+      },
       supportedEntities: ['equipmentSets'],
     })
     const [externalRecord] = await db
@@ -191,7 +197,13 @@ describe.skipIf(!enabled)('manual equipment mutations database contract', () => 
     await db.insert(integrations).values({
       key: INTEGRATION_KEY,
       displayName: 'Test equipment mutation integration',
-      capabilities: { fullImport: true, incrementalImport: true, export: false },
+      capabilities: {
+        fullImport: true,
+        incrementalImport: true,
+        importSource: 'account',
+        fileExport: false,
+        accountExport: false,
+      },
       supportedEntities: ['equipment'],
     })
     const [externalRecord] = await db

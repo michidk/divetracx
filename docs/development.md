@@ -82,8 +82,41 @@ bun run import:incremental --integration=garmin     # incremental Garmin import
 bun run export:divemate --output=backups/DiveMate.ddb
 ```
 
-Full imports are deliberately UI-only because they replace source-produced
-records.
+Full imports are deliberately UI-only because they replace the records that
+integration produced.
+
+## Adding an integration
+
+Integrations live in `src/modules/<name>/` and are listed in
+`src/modules/integrations/registry.server.ts`. The shared layer supplies the
+import lock, run history, source-record tracking, entity switches, and scoped
+replacement; an integration only describes itself and maps its data.
+
+1. Declare a descriptor: `key`, `displayName`, `entities`, and `capabilities`
+   (`importSource`, `fullImport`, `incrementalImport`, `fileExport`,
+   `accountExport`). Declare only what is implemented; anything else is refused
+   before data is read or written.
+2. Implement the matching methods of `IntegrationConnector` in
+   `src/modules/integrations/types.ts`: `prepareImport` and `applyImport` for
+   imports, `exportFile` for a download, `exportToAccount` to send the logbook
+   to a remote account. An integration that only exports implements no import
+   method, and the reverse.
+3. In `applyImport`, link every canonical row you create with
+   `context.linkCanonicalRecord`, and link rows you only matched with
+   `MATCHED_LINK_ROLE`. A full import of your integration deletes what it
+   produced and nothing else.
+4. Add the connector to the registry, a configuration hint in
+   `operations.server.ts`, and a download route under `src/routes/api/export/`
+   if it exports a file.
+5. Cover the mapping with unit tests and add the integration to
+   `test:integration:imports` when it writes to the database.
+
+Not built yet, see
+[the specification](../specs/010-integration-layer/spec.md): one way to store
+connections and secrets, preserving owner edits across imports, and the list
+of items waiting for the owner's decision. Until then an integration that
+needs credentials stores them the way Garmin does, in its own server-only
+table.
 
 ## Project conventions
 

@@ -25,7 +25,7 @@ import type {
 
 export interface ExportSnapshot {
   format: 'divetracx-backup'
-  version: 19
+  version: 20
   exportedAt: string
   data: {
     agencies: Array<typeof agencies.$inferSelect>
@@ -59,4 +59,5 @@ export interface ExportFile {
   body: string
   fileName: string
   contentType: string
+  recordCount: number
 }

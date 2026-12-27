@@ -9,7 +9,7 @@ import { loadLinkedCanonicalRecords } from '@/modules/integrations/server/import
 import { performIncrementalImport } from '@/modules/integrations/server/import-service.server'
 import type {
   ExternalRecordInput,
-  IntegrationConnector,
+  ImportingConnector,
 } from '@/modules/integrations/types'
 import { MATCHED_LINK_ROLE } from '@/modules/integrations/types'
 import { DIVEMATE_ENTITIES } from '../entities'
@@ -32,7 +32,7 @@ import {
   type StoredDiveMateMedia,
   storeSnapshotMedia,
 } from './media.server'
-import { exportDiveMateBackup } from './writeback.server'
+import { exportDiveMateBackup, writeBackDiveMate } from './writeback.server'
 
 export interface DiveMateSyncResult {
   runId: string
@@ -105,11 +105,17 @@ function diveMateExternalRecords(
  * in their own collaborator module; this file only sequences them within the
  * shared transaction and import contract.
  */
-export const diveMateConnector: IntegrationConnector<PreparedDiveMateData> = {
+export const diveMateConnector: ImportingConnector<PreparedDiveMateData> = {
   descriptor: {
     key: SOURCE_KEY,
     displayName: 'DiveMate',
-    capabilities: { fullImport: true, incrementalImport: true, export: true },
+    capabilities: {
+      fullImport: true,
+      incrementalImport: true,
+      importSource: 'account',
+      fileExport: true,
+      accountExport: true,
+    },
     entities: DIVEMATE_ENTITIES,
   },
   async prepareImport(context) {
@@ -291,13 +297,18 @@ export const diveMateConnector: IntegrationConnector<PreparedDiveMateData> = {
       byEntity,
     }
   },
-  async export() {
+  async exportFile() {
     const file = await exportDiveMateBackup()
     return {
       body: file.bytes,
       fileName: file.fileName,
       contentType: file.contentType,
+      recordCount: file.recordsExported,
     }
+  },
+  async exportToAccount() {
+    const result = await writeBackDiveMate()
+    return { recordCount: result.updatedRecords, destination: result.driveFileId }
   },
 }
 

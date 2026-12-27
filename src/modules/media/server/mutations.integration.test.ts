@@ -55,7 +55,13 @@ describe.skipIf(!enabled)('manual picture deletion database contract', () => {
     await db.insert(integrations).values({
       key: INTEGRATION_KEY,
       displayName: 'Test media mutation integration',
-      capabilities: { fullImport: true, incrementalImport: true, export: false },
+      capabilities: {
+        fullImport: true,
+        incrementalImport: true,
+        importSource: 'account',
+        fileExport: false,
+        accountExport: false,
+      },
       supportedEntities: ['pictures'],
     })
     const [externalRecord] = await db

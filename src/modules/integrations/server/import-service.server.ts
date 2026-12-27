@@ -14,6 +14,7 @@ import { disabledRecordTypes, normalizeDisabledEntities } from '../entity-select
 import { externalRecordKey } from '../record-classification'
 import type {
   ApplyImportContext,
+  ImportingConnector,
   ImportMode,
   ImportResult,
   IntegrationConnector,
@@ -79,8 +80,8 @@ async function withImportLock<T>(action: () => Promise<T>): Promise<T> {
   }
 }
 
-function safeError(error: unknown) {
-  const message = error instanceof Error ? error.message : 'Unknown import error'
+export function safeError(error: unknown) {
+  const message = error instanceof Error ? error.message : 'Unknown synchronization error'
   return message.slice(0, 4_000)
 }
 
@@ -88,7 +89,7 @@ function safeError(error: unknown) {
  * Registers the connector and returns the entities the owner switched off,
  * already widened to everything that depends on them.
  */
-async function ensureIntegration(connector: IntegrationConnector<unknown>) {
+export async function ensureIntegration(connector: IntegrationConnector<unknown>) {
   const descriptor = connector.descriptor
   const supportedEntities = descriptor.entities.map((entity) => entity.key)
   const [row] = await getDb()
@@ -134,7 +135,7 @@ function assertSupported(
 }
 
 async function performLockedImport<TData>(
-  connector: IntegrationConnector<TData>,
+  connector: ImportingConnector<TData>,
   mode: ImportMode,
   options: PerformImportOptions,
   signal: AbortSignal,
@@ -404,7 +405,7 @@ export async function expireTimedOutImportRuns(
 }
 
 export async function performImport<TData>(
-  connector: IntegrationConnector<TData>,
+  connector: ImportingConnector<TData>,
   mode: ImportMode,
   options: PerformImportOptions,
 ): Promise<ImportResult> {
@@ -430,14 +431,14 @@ export async function performImport<TData>(
 }
 
 export function performFullImport<TData>(
-  connector: IntegrationConnector<TData>,
+  connector: ImportingConnector<TData>,
   options: PerformImportOptions = { trigger: 'manual' },
 ) {
   return performImport(connector, 'full', options)
 }
 
 export function performIncrementalImport<TData>(
-  connector: IntegrationConnector<TData>,
+  connector: ImportingConnector<TData>,
   options: PerformImportOptions,
 ) {
   return performImport(connector, 'incremental', options)

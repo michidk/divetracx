@@ -16,7 +16,7 @@ import {
 import {
   type ApplyImportContext,
   type ExternalRecordInput,
-  type IntegrationConnector,
+  type ImportingConnector,
   MATCHED_LINK_ROLE,
 } from '@/modules/integrations/types'
 import { parseGarminActivityDetails } from '../activity-details'
@@ -550,12 +550,18 @@ async function applyGear(
 
 export function createGarminConnector(
   client: GarminSourceClient = createGarminSourceClient(),
-): IntegrationConnector<PreparedGarminData> {
+): ImportingConnector<PreparedGarminData> {
   return {
     descriptor: {
       key: SOURCE_KEY,
       displayName: 'Garmin',
-      capabilities: { fullImport: true, incrementalImport: true, export: false },
+      capabilities: {
+        fullImport: true,
+        incrementalImport: true,
+        importSource: 'account',
+        fileExport: false,
+        accountExport: false,
+      },
       entities: GARMIN_ENTITIES,
     },
     async prepareImport(context) {

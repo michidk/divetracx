@@ -7,7 +7,7 @@ function fixture(): ExportSnapshot {
   const timestamp = new Date('2026-08-29T10:15:00.000Z')
   return {
     format: 'divetracx-backup',
-    version: 19,
+    version: 20,
     exportedAt: timestamp.toISOString(),
     data: {
       agencies: [],

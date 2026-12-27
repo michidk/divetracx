@@ -167,8 +167,8 @@ not shipped advantages.
 
 Three import sources are supported today. All are run from
 **Settings → Integrations** and from the command line; DiveMate and Garmin can
-also run on a schedule. Every run lands in **Import history**, which reports discovered,
-new, changed, unchanged, and failed source records.
+also run on a schedule. Every run lands in **Run history**, which reports discovered,
+new, changed, unchanged, and failed source records, and lists exports as well.
 
 | Source | Full import | Incremental sync | What comes across | How it connects |
 | --- | :---: | :---: | --- | --- |
@@ -186,9 +186,10 @@ new, changed, unchanged, and failed source records.
 
 - A **full import** is a deliberate, manual operation. It re-reads the whole
   source, validates it, and applies the result in a single transaction. It is
-  destructive by design for records the source previously produced, but it
-  never touches dives you created by hand or that only matched an imported
-  profile.
+  destructive by design for records that source previously produced, but it
+  never touches dives you created by hand, dives that only matched an imported
+  profile, records another integration produced, or sites, buddies, and gear a
+  surviving dive still uses.
 - An **incremental import** is safe to run as often as you like. It compares
   stable source identities and content hashes, applies only new or changed
   records, and never deletes anything.
@@ -307,7 +308,7 @@ scripts and backups.
 | Format | Endpoint | Best for | What it contains |
 | --- | --- | --- | --- |
 | **DiveMate backup** `.ddb` | `/api/export/divemate` | Opening your whole logbook in DiveMate again | A DiveMate-compatible SQLite database rebuilt from canonical data, including Garmin-imported and hand-logged dives |
-| **Divetracx backup** `.json` | `/api/export/json` | Complete, lossless backups | Every table in the database as versioned JSON (`divetracx-backup`, currently version 19) |
+| **Divetracx backup** `.json` | `/api/export/json` | Complete, lossless backups | Every table in the database as versioned JSON (`divetracx-backup`, currently version 20) |
 | **Dive spreadsheet** `.csv` | `/api/export/csv` | Spreadsheets and data analysis | One joined row per dive: site, buddies, equipment, tanks, conditions, notes, and the full profile as inline samples |
 | **Universal dive log** `.uddf` | `/api/export/uddf` | Other logbook software | UDDF 3.2.3 with diver, sites, and dives including depth profiles |
 | **Subsurface logbook** `.ssrf` | `/api/export/subsurface` | Opening the logbook in Subsurface, or a Subsurface ⇄ Divetracx round trip | Native Subsurface XML (format 3) with sites and GPS, cylinders, weights, buddies and dive team, tags, gas-change events, and full profiles with per-tank pressure and deco ceiling |

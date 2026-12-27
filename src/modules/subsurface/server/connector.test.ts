@@ -11,9 +11,11 @@ describe('Subsurface connector contract', () => {
     expect(connector.descriptor.capabilities).toEqual({
       fullImport: false,
       incrementalImport: true,
-      export: true,
+      importSource: 'file',
+      fileExport: true,
+      accountExport: false,
     })
-    expect(connector.export).toBeDefined()
+    expect(connector.exportFile).toBeDefined()
   })
 
   test('refuses to prepare an import without an uploaded file', async () => {

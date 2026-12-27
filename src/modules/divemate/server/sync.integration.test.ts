@@ -17,7 +17,7 @@ import {
 } from '@/db/schema'
 import { performIncrementalImport } from '@/modules/integrations/server/import-service.server'
 import { saveIntegrationEntitySelection } from '@/modules/integrations/server/operations.server'
-import type { IntegrationConnector } from '@/modules/integrations/types'
+import type { ImportingConnector } from '@/modules/integrations/types'
 import type {
   DiveMateBuddy,
   DiveMateCertification,
@@ -205,7 +205,7 @@ type PreparedData = Parameters<
 >[0]['prepared']['data']
 
 /** The real DiveMate connector with the Google Drive fetch replaced by a fixture. */
-function connectorFor(data: DiveMateSnapshot): IntegrationConnector<PreparedData> {
+function connectorFor(data: DiveMateSnapshot): ImportingConnector<PreparedData> {
   return {
     ...diveMateConnector,
     async prepareImport() {

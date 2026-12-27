@@ -55,7 +55,13 @@ describe.skipIf(!enabled)('manual site mutations database contract', () => {
     await db.insert(integrations).values({
       key: INTEGRATION_KEY,
       displayName: 'Test site mutation integration',
-      capabilities: { fullImport: true, incrementalImport: true, export: false },
+      capabilities: {
+        fullImport: true,
+        incrementalImport: true,
+        importSource: 'account',
+        fileExport: false,
+        accountExport: false,
+      },
       supportedEntities: ['sites'],
     })
     const [externalRecord] = await db

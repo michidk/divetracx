@@ -294,7 +294,13 @@ describe.skipIf(!enabled)('manual dive mutations database contract', () => {
     await db.insert(integrations).values({
       key: INTEGRATION_KEY,
       displayName: 'Test dive mutation integration',
-      capabilities: { fullImport: true, incrementalImport: true, export: false },
+      capabilities: {
+        fullImport: true,
+        incrementalImport: true,
+        importSource: 'account',
+        fileExport: false,
+        accountExport: false,
+      },
       supportedEntities: ['dives'],
     })
     const [externalRecord] = await db

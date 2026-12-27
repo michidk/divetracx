@@ -183,18 +183,30 @@ export function startDiveMateWriteBack(): DiveMateWriteBackStatus {
     error: null,
   }
   writeBackState.__divetracxWriteBack = status
-  void writeBackDiveMate().then(
-    (result) => {
-      status.state = 'succeeded'
-      status.result = result
-      status.finishedAt = new Date().toISOString()
-    },
-    (error) => {
-      status.state = 'failed'
-      status.error = error instanceof Error ? error.message : 'Drive write-back failed'
-      status.finishedAt = new Date().toISOString()
-    },
-  )
+  // Imported lazily: the connector module imports this one.
+  void Promise.all([
+    import('./sync.server'),
+    import('@/modules/integrations/server/export-service.server'),
+  ])
+    .then(([{ diveMateConnector }, { performExport }]) =>
+      performExport(diveMateConnector, 'account', 'manual'),
+    )
+    .then(
+      (result) => {
+        status.state = 'succeeded'
+        status.result = {
+          updatedRecords: result.recordCount,
+          skippedLocalRecords: 0,
+          driveFileId: result.destination,
+        }
+        status.finishedAt = new Date().toISOString()
+      },
+      (error) => {
+        status.state = 'failed'
+        status.error = error instanceof Error ? error.message : 'Drive write-back failed'
+        status.finishedAt = new Date().toISOString()
+      },
+    )
   return status
 }
 

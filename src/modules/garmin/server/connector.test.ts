@@ -23,9 +23,12 @@ describe('Garmin connector contract', () => {
     expect(connector.descriptor.capabilities).toEqual({
       fullImport: true,
       incrementalImport: true,
-      export: false,
+      importSource: 'account',
+      fileExport: false,
+      accountExport: false,
     })
-    expect(connector.export).toBeUndefined()
+    expect(connector.exportFile).toBeUndefined()
+    expect(connector.exportToAccount).toBeUndefined()
     expect(connector.descriptor.entities.map((entity) => entity.key)).toContain(
       'profile_samples',
     )

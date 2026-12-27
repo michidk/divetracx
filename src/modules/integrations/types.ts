@@ -2,10 +2,19 @@ import type { DatabaseTransaction } from '@/db'
 
 export type ImportMode = 'full' | 'incremental'
 export type ImportTrigger = 'manual' | 'schedule' | 'cli'
+/**
+ * What an integration can do. An ability it does not declare is refused
+ * before any data is read or written.
+ */
 export interface IntegrationCapabilities {
   fullImport: boolean
   incrementalImport: boolean
-  export: boolean
+  /** Where imported records come from; null when nothing is imported. */
+  importSource: 'file' | 'account' | null
+  /** Builds a file of the logbook for the owner to download. */
+  fileExport: boolean
+  /** Sends the logbook to the connected account or remote storage. */
+  accountExport: boolean
 }
 
 /**
@@ -127,14 +136,27 @@ export interface IntegrationExport {
   body: Uint8Array | string
   fileName: string
   contentType: string
+  /** Dives written to the file, for run history. */
+  recordCount?: number
 }
 
+export interface IntegrationAccountExport {
+  recordCount: number
+  /** Where the data went, for run history. Never a secret. */
+  destination: string
+}
+
+/** Each method is present exactly when the descriptor declares its ability. */
 export interface IntegrationConnector<TData = unknown> {
   descriptor: IntegrationDescriptor
-  prepareImport(context: PrepareImportContext): Promise<PreparedImport<TData>>
-  applyImport(context: ApplyImportContext<TData>): Promise<CanonicalChangeCounts>
-  export?(): Promise<IntegrationExport>
+  prepareImport?(context: PrepareImportContext): Promise<PreparedImport<TData>>
+  applyImport?(context: ApplyImportContext<TData>): Promise<CanonicalChangeCounts>
+  exportFile?(): Promise<IntegrationExport>
+  exportToAccount?(): Promise<IntegrationAccountExport>
 }
+
+export type ImportingConnector<TData = unknown> = IntegrationConnector<TData> &
+  Required<Pick<IntegrationConnector<TData>, 'prepareImport' | 'applyImport'>>
 
 export interface PerformImportOptions {
   trigger: ImportTrigger

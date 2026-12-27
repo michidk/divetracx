@@ -22,7 +22,7 @@ import { loadLinkedCanonicalRecords } from '@/modules/integrations/server/import
 import type {
   ApplyImportContext,
   ExternalRecordInput,
-  IntegrationConnector,
+  ImportingConnector,
 } from '@/modules/integrations/types'
 import { MATCHED_LINK_ROLE } from '@/modules/integrations/types'
 import { SUBSURFACE_ENTITIES } from '../entities'
@@ -422,12 +422,18 @@ async function applyDives(
  */
 export function createSubsurfaceConnector(
   upload: SubsurfaceUpload | null = null,
-): IntegrationConnector<PreparedSubsurfaceData> {
+): ImportingConnector<PreparedSubsurfaceData> {
   return {
     descriptor: {
       key: SUBSURFACE_INTEGRATION_KEY,
       displayName: 'Subsurface',
-      capabilities: { fullImport: false, incrementalImport: true, export: true },
+      capabilities: {
+        fullImport: false,
+        incrementalImport: true,
+        importSource: 'file',
+        fileExport: true,
+        accountExport: false,
+      },
       entities: SUBSURFACE_ENTITIES,
     },
     async prepareImport(context) {
@@ -489,7 +495,7 @@ export function createSubsurfaceConnector(
         byEntity,
       }
     },
-    async export() {
+    async exportFile() {
       return buildExportFile('subsurface')
     },
   }

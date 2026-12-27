@@ -542,10 +542,13 @@ export const pictures = pgTable(
   ],
 )
 
+/** Rows written before the integration layer hold an older shape; nothing reads them back. */
 export interface IntegrationCapabilities {
   fullImport: boolean
   incrementalImport: boolean
-  export: boolean
+  importSource: 'file' | 'account' | null
+  fileExport: boolean
+  accountExport: boolean
 }
 
 export const integrations = pgTable('integrations', {
@@ -567,6 +570,8 @@ export const importRunStatus = pgEnum('import_run_status', [
   'failed',
 ])
 
+export const importRunDirection = pgEnum('import_run_direction', ['import', 'export'])
+
 export const importRunTrigger = pgEnum('import_run_trigger', [
   'manual',
   'schedule',
@@ -580,6 +585,7 @@ export const importRuns = pgTable(
     integrationKey: text('integration_key')
       .notNull()
       .references(() => integrations.key, { onDelete: 'restrict' }),
+    direction: importRunDirection('direction').notNull().default('import'),
     mode: importRunMode('mode').notNull(),
     trigger: importRunTrigger('trigger').notNull().default('manual'),
     status: importRunStatus('status').notNull().default('pending'),

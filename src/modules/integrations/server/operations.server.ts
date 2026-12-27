@@ -9,8 +9,13 @@ import {
   type SubsurfaceUpload,
 } from '@/modules/subsurface/server/connector.server'
 import { selectableDisabledEntities } from '../entity-selection'
-import { getIntegrationConnector, listIntegrationConnectors } from '../registry.server'
+import {
+  getImportingConnector,
+  getIntegrationConnector,
+  listIntegrationConnectors,
+} from '../registry.server'
 import type { ImportMode, ImportResult, ImportTrigger } from '../types'
+import { performExport } from './export-service.server'
 import {
   expireTimedOutImportRuns,
   performFullImport,
@@ -23,6 +28,9 @@ const CONFIGURATION_HINTS: Record<string, string> = {
     'Connect the Garmin Connect account below. Tokens stay in Divetracx’s server-only database.',
   subsurface:
     'Upload a logbook saved by Subsurface (.ssrf or .xml). Dives are matched by their start time, so re-uploading a newer export updates them in place.',
+  json: 'Every table as versioned JSON. Export only; it cannot be imported back yet.',
+  csv: 'One row per dive for spreadsheets. Export only.',
+  uddf: 'UDDF 3.2.3 for other logbook software. Export only.',
 }
 
 export async function loadIntegrationStatus() {
@@ -34,6 +42,7 @@ export async function loadIntegrationStatus() {
         getDb()
           .select({
             id: importRuns.id,
+            direction: importRuns.direction,
             mode: importRuns.mode,
             trigger: importRuns.trigger,
             status: importRuns.status,
@@ -64,16 +73,17 @@ export async function loadIntegrationStatus() {
           .limit(1)
           .then((rows) => rows[0] ?? null),
       ])
-      const configured =
-        connector.descriptor.key === 'divemate'
-          ? {
-              fullImport: Boolean(environment.DIVEMATE_GOOGLE_DRIVE_FOLDER_ID),
-              incrementalImport: Boolean(environment.DIVEMATE_GOOGLE_DRIVE_FOLDER_ID),
-              export: Boolean(environment.DIVEMATE_GOOGLE_DRIVE_FOLDER_ID),
-            }
-          : connector.descriptor.key === 'subsurface'
-            ? { fullImport: false, incrementalImport: true, export: true }
-            : { fullImport: true, incrementalImport: true, export: false }
+      const capabilities = connector.descriptor.capabilities
+      // DiveMate reads from and publishes to the configured Drive folder.
+      const available =
+        connector.descriptor.key !== 'divemate' ||
+        Boolean(environment.DIVEMATE_GOOGLE_DRIVE_FOLDER_ID)
+      const configured = {
+        fullImport: capabilities.fullImport && available,
+        incrementalImport: capabilities.incrementalImport && available,
+        fileExport: capabilities.fileExport && available,
+        accountExport: capabilities.accountExport && available,
+      }
       return {
         descriptor: connector.descriptor,
         configured,
@@ -124,6 +134,7 @@ export async function loadImportLogs() {
       id: importRuns.id,
       integrationKey: importRuns.integrationKey,
       integrationName: integrations.displayName,
+      direction: importRuns.direction,
       mode: importRuns.mode,
       trigger: importRuns.trigger,
       status: importRuns.status,
@@ -148,7 +159,7 @@ export function runIntegrationImport(
   mode: ImportMode,
   trigger: ImportTrigger = 'manual',
 ) {
-  const connector = getIntegrationConnector(integrationKey)
+  const connector = getImportingConnector(integrationKey)
   return mode === 'full'
     ? performFullImport(connector, { trigger })
     : performIncrementalImport(connector, { trigger })
@@ -185,10 +196,22 @@ export async function importSubsurfaceUpload(upload: SubsurfaceUpload) {
   return summarizeImportResult(result)
 }
 
-export async function exportFromIntegration(integrationKey: string) {
-  const connector = getIntegrationConnector(integrationKey)
-  if (!connector.descriptor.capabilities.export || !connector.export) {
-    throw new Error(`${connector.descriptor.displayName} does not support export`)
-  }
-  return connector.export()
+export async function exportResponse(integrationKey: string) {
+  const file = await performExport(
+    getIntegrationConnector(integrationKey),
+    'file',
+    'manual',
+  )
+  const body =
+    typeof file.body === 'string'
+      ? file.body
+      : new Blob([Uint8Array.from(file.body)], { type: file.contentType })
+  return new Response(body, {
+    headers: {
+      'Cache-Control': 'private, no-store',
+      'Content-Disposition': `attachment; filename="${file.fileName.replaceAll('"', '')}"`,
+      'Content-Type': file.contentType,
+      'X-Content-Type-Options': 'nosniff',
+    },
+  })
 }

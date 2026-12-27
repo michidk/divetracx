@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { closeDb, getDb } from '@/db'
 import {
   diveSites,
@@ -11,8 +11,9 @@ import {
   integrations,
 } from '@/db/schema'
 import { mergeDivesInto } from '@/modules/dives/server/merge.server'
-import type { ExternalRecordInput, IntegrationConnector } from '../types'
+import type { ExternalRecordInput, ImportingConnector } from '../types'
 import { MATCHED_LINK_ROLE } from '../types'
+import { performExport } from './export-service.server'
 import {
   expireTimedOutImportRuns,
   ImportAlreadyRunningError,
@@ -34,11 +35,17 @@ interface TestBatch {
 
 let batch: TestBatch = { records: [], cursor: '0' }
 
-const connector: IntegrationConnector = {
+const connector: ImportingConnector = {
   descriptor: {
     key: INTEGRATION_KEY,
     displayName: 'Test import',
-    capabilities: { fullImport: true, incrementalImport: true, export: false },
+    capabilities: {
+      fullImport: true,
+      incrementalImport: true,
+      importSource: 'account',
+      fileExport: false,
+      accountExport: false,
+    },
     entities: [
       {
         key: 'dives',
@@ -107,7 +114,7 @@ const connector: IntegrationConnector = {
 }
 
 const OTHER_INTEGRATION_KEY = 'test-import-other'
-const otherConnector: IntegrationConnector = {
+const otherConnector: ImportingConnector = {
   ...connector,
   descriptor: { ...connector.descriptor, key: OTHER_INTEGRATION_KEY },
 }
@@ -295,6 +302,62 @@ describe.skipIf(!enabled)('generic import service database contract', () => {
       .where(eq(externalRecords.integrationKey, OTHER_INTEGRATION_KEY))
   })
 
+  test('records exports in run history and refuses undeclared abilities', async () => {
+    const db = getDb()
+    const exporting: ImportingConnector = {
+      ...connector,
+      descriptor: {
+        ...connector.descriptor,
+        capabilities: { ...connector.descriptor.capabilities, fileExport: true },
+      },
+      exportFile: async () => ({
+        body: 'dives',
+        fileName: 'dives.txt',
+        contentType: 'text/plain',
+        recordCount: 3,
+      }),
+    }
+    const runs = () =>
+      db
+        .select()
+        .from(importRuns)
+        .where(eq(importRuns.integrationKey, INTEGRATION_KEY))
+        .orderBy(desc(importRuns.startedAt))
+    const before = (await runs()).length
+
+    // The test connector declares no export, and this one no account export.
+    await expect(performExport(connector, 'file', 'manual')).rejects.toThrow(
+      'does not support export',
+    )
+    await expect(performExport(exporting, 'account', 'manual')).rejects.toThrow(
+      'does not support export to an account',
+    )
+    expect(await runs()).toHaveLength(before)
+
+    const file = await performExport(exporting, 'file', 'manual')
+    expect(file.fileName).toBe('dives.txt')
+    const [recorded] = await runs()
+    expect(recorded).toMatchObject({
+      direction: 'export',
+      trigger: 'manual',
+      status: 'succeeded',
+      recordsDiscovered: 3,
+      diagnostics: { target: 'file', fileName: 'dives.txt' },
+    })
+
+    exporting.exportFile = async () => {
+      throw new Error('synthetic export failure')
+    }
+    await expect(performExport(exporting, 'file', 'manual')).rejects.toThrow(
+      'synthetic export failure',
+    )
+    expect((await runs())[0]).toMatchObject({
+      direction: 'export',
+      status: 'failed',
+      error: 'synthetic export failure',
+    })
+  })
+
   test('keeps a merged dive syncing without undoing the merge', async () => {
     await getDb().delete(dives)
     await getDb()
@@ -350,7 +413,12 @@ describe.skipIf(!enabled)('generic import service database contract', () => {
         externalRecords,
         eq(externalRecordLinks.externalRecordId, externalRecords.id),
       )
-      .where(eq(externalRecords.entityType, 'dive'))
+      .where(
+        and(
+          eq(externalRecords.integrationKey, INTEGRATION_KEY),
+          eq(externalRecords.entityType, 'dive'),
+        ),
+      )
     expect(provenance).toHaveLength(2)
     expect(provenance.every((item) => item.diveId === keeper.id)).toBe(true)
     expect(provenance.map((item) => item.role).sort()).toEqual([

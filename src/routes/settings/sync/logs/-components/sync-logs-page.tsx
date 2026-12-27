@@ -38,13 +38,13 @@ export function SyncLogsPage({ logs }: { logs: ImportLogs }) {
         <p className="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-primary">
           Provenance
         </p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight">Import history</h1>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight">Run history</h1>
         <p className="mt-3 text-muted-foreground">
-          The latest 50 full and incremental import attempts across all integrations.
+          The latest 50 imports and exports across all integrations.
         </p>
       </header>
 
-      <section className="space-y-3" aria-label="Import history">
+      <section className="space-y-3" aria-label="Run history">
         {logs.map((log) => (
           <article
             key={log.id}
@@ -56,7 +56,8 @@ export function SyncLogsPage({ logs }: { logs: ImportLogs }) {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-semibold">
-                      {log.integrationName} {log.mode} import
+                      {log.integrationName}{' '}
+                      {log.direction === 'export' ? 'export' : `${log.mode} import`}
                     </h2>
                     <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                       {log.status} · {log.trigger}
@@ -73,9 +74,15 @@ export function SyncLogsPage({ logs }: { logs: ImportLogs }) {
             </div>
 
             <p className="mt-5 text-sm text-muted-foreground">
-              {log.recordsDiscovered} discovered · {log.recordsCreated} new ·{' '}
-              {log.recordsUpdated} changed · {log.recordsSkipped} unchanged ·{' '}
-              {log.recordsFailed} failed
+              {log.direction === 'export' ? (
+                `${log.recordsDiscovered} dives exported`
+              ) : (
+                <>
+                  {log.recordsDiscovered} discovered · {log.recordsCreated} new ·{' '}
+                  {log.recordsUpdated} changed · {log.recordsSkipped} unchanged ·{' '}
+                  {log.recordsFailed} failed
+                </>
+              )}
             </p>
             {log.sourceFingerprint ? (
               <p className="mt-2 font-mono text-xs text-muted-foreground">
@@ -91,7 +98,7 @@ export function SyncLogsPage({ logs }: { logs: ImportLogs }) {
         ))}
         {logs.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-            No import attempts have been recorded.
+            No runs have been recorded.
           </div>
         ) : null}
       </section>
