@@ -2,6 +2,10 @@
 
 ## Core Principles
 
+These principles govern changes; they are not evidence that the retrospective
+baseline already complies with every rule. Known implementation limitations
+below and in the feature specifications MUST NOT be presented as guarantees.
+
 ### I. Owner-Controlled Canonical Records
 
 The logbook MUST use canonical dive, site, person, equipment, profile, and
@@ -122,10 +126,29 @@ actually been implemented and verified.
    turn retrospective acceptance scenarios into unrequested implementation plans
    or task lists, or invent capabilities to fill documentation gaps.
 
+## Known Baseline Limitations
+
+- [Import synchronization](../../specs/002-import-synchronization/spec.md): changed
+  source-produced fields can overwrite owner edits, full replacement affects all
+  integrations' produced records and checkpoints, and stored diagnostics are not
+  displayed in import history.
+- [People and credentials](../../specs/004-people-and-credentials/spec.md): the
+  profile certification list and feature limit are not scoped to the primary diver.
+- [Equipment and media](../../specs/005-equipment-and-media/spec.md): duplicate
+  uploads to one target can share objects that deletion does not reference-count.
+- [Private AI access](../../specs/007-private-ai-access/spec.md): audit outcomes
+  describe transport success or failure, not tool-level errors or a full client trace.
+- [Demonstration edition](../../specs/008-read-only-demo/spec.md): MCP dispatch
+  precedes the demo middleware and has no separate demo mutation restriction.
+
+These are documented gaps, not approved exceptions to the principles. This
+documentation change does not repair the runtime or certify these paths as safe.
+
 ## Governance
 
-This is the first recorded constitution, version 1.0.0, adopted as a retrospective
-capture on 2026-12-27. It records existing project constraints; it does not assert
+This constitution was first recorded as version 1.0.0 on 2026-12-27. The 1.0.1
+clarification distinguishes governing constraints from implemented guarantees;
+it does not weaken the principles or authorize runtime changes. It does not assert
 a historical ratification date for the older codebase. The project direction in
 `README.md` distinguishes development priorities from supported capabilities;
 offline mode remains a development goal. These artifacts document existing
@@ -147,4 +170,4 @@ contracts. Dependent Spec Kit templates read this file at runtime and MUST NOT
 be rewritten merely to duplicate its rules. No unresolved governance placeholder
 is intentionally retained.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
+**Version**: 1.0.1 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27

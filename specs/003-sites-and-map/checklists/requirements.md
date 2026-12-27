@@ -40,5 +40,5 @@
 
 - Story 1, FR-001–FR-002 and FR-004, SC-001/SC-003/SC-004: [site validation contract](../../../src/modules/sites/entity-contract.ts), [site mutations](../../../src/modules/sites/server/mutations.server.ts), [mutation tests](../../../src/modules/sites/server/mutations.integration.test.ts), and [site queries](../../../src/modules/sites/server/queries.server.ts).
 - Story 2, FR-003 and FR-005–FR-006, SC-002: [coordinate picker](../../../src/components/coordinate-picker.tsx), [map filtering tests](../../../src/routes/map/-lib/map-sites.test.ts), [site map](../../../src/routes/map/-components/site-map.tsx), and [selected-site inspector](../../../src/routes/map/-components/site-map-inspector.tsx).
-- Deletion, FR-007: [site mutation behavior](../../../src/modules/sites/server/mutations.server.ts) and [existing destructive-action contract](../../../DESIGN.md).
+- Story 1 deletion scenario, FR-007, SC-005: [site mutation behavior](../../../src/modules/sites/server/mutations.server.ts), [site deletion interaction and error handling](../../../src/routes/sites/$siteId/-components/site-page.tsx), and [existing destructive-action contract](../../../DESIGN.md).
 - Map presentation is traced to the existing implementation; no geocoding service, offline-map guarantee, or new public site directory is introduced.

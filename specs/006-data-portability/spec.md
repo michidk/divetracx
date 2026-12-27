@@ -17,7 +17,7 @@ As the owner, I can download a backup or exchange file without giving another se
 
 **Acceptance Scenarios**:
 
-1. **Given** canonical logbook records, **When** I request Divetracx JSON, **Then** I receive a versioned backup containing all database tables rather than only a dive summary.
+1. **Given** canonical logbook records, **When** I request Divetracx JSON, **Then** I receive a versioned export of the logbook entities listed in FR-002 rather than only a dive summary; integration configuration, checkpoints, source provenance, and assistant settings and audit history are not included.
 2. **Given** dives with related records and samples, **When** I export CSV, **Then** there is one joined row per dive with supported context and inline profile samples; text that could be interpreted as spreadsheet formulas is neutralized.
 3. **Given** recorded dive profiles and sites, **When** I export UDDF or Subsurface, **Then** the file contains the format's supported dive and profile information with correctly escaped text.
 4. **Given** a configured DiveMate schema template, **When** I export a DiveMate backup, **Then** supported tables are rebuilt from canonical records, including manual and Garmin-imported dives, instead of copying stale source content.
@@ -51,7 +51,7 @@ and its confirmation before replacing the target backup.
 
 ### Edge Cases
 
-- A native backup is a database snapshot; its existence does not imply a matching native restore/import workflow or a bundle of stored image bytes.
+- A native backup is a selected logbook-data snapshot, not a complete database backup; it omits integration configuration, checkpoints, source provenance, and assistant settings and audit history. Its existence does not imply a matching native restore/import workflow or a bundle of stored image bytes.
 - UDDF, CSV, and Divetracx JSON are export-only in the current application.
 - Quotes, delimiters, newlines, and markup characters in user text must retain their meaning in the destination format.
 - A DiveMate export requires the configured backup's schema template; it is not a dependency for logging dives or exporting unrelated formats.
@@ -62,7 +62,7 @@ and its confirmation before replacing the target backup.
 ### Functional Requirements
 
 - **FR-001**: The owner MUST be able to download DiveMate, Divetracx JSON, CSV, UDDF, and Subsurface exports from the existing export settings.
-- **FR-002**: Native JSON backup MUST identify its backup format and version and include all database tables.
+- **FR-002**: Native JSON backup MUST identify its backup format and version and include agencies, divers, dive sites, buddies, buddy certifications and agency memberships, equipment, equipment sets and their items, profile certifications and agency memberships, shops, boats, dive types, dives, dive-buddy and dive-equipment assignments, profile samples, dive events, tanks, pictures, and import runs. It is not a complete database backup and does not include integration configuration or state, external-record provenance, or assistant settings and audit history.
 - **FR-003**: CSV export MUST produce one joined row per dive with its supported related values and inline samples, escape field contents, and neutralize formula-like text without altering numeric measurements.
 - **FR-004**: UDDF export MUST use the supported 3.2.3 format and include available diver, site, dive, and profile data with escaped content.
 - **FR-005**: Subsurface export MUST use the supported native format 3 representation and preserve supported location, tank, people, tag, gas-change, and profile information.
@@ -80,7 +80,7 @@ and its confirmation before replacing the target backup.
 
 ### Measurable Outcomes
 
-- **SC-001**: All five supported formats can represent a controlled logbook; CSV contains exactly one row per dive and the native backup includes every database table.
+- **SC-001**: All five supported formats can represent a controlled logbook; CSV contains exactly one row per dive and the native backup includes exactly the 22 logbook collections listed in FR-002, with no promise to include every database table.
 - **SC-002**: Supported special-character and formula-like text examples are correctly escaped or neutralized without changing the known numeric measurements.
 - **SC-003**: A Subsurface export can be parsed again with the supported sites, tanks, people, gas changes, and recorded samples represented.
 - **SC-004**: An import run alone causes zero external backup replacements, and cancelling publication causes zero replacements.

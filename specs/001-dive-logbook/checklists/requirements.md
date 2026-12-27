@@ -38,6 +38,7 @@
 
 ## Evidence and Coverage
 
+- Manual-duration exception in Story 2: [blank duration saved as zero](../../../src/modules/dives/server/mutations.server.ts) and [schematic depth, pressure-group, and duration formatting](../../../src/routes/dives/$diveId/-components/manual-dive-diagram.tsx). Missing duration is not claimed to display as unknown.
 - Story 1, FR-001–FR-003, SC-001: [queries](../../../src/modules/dives/server/queries.server.ts), [detail page](../../../src/routes/dives/$diveId/-components/dive-page.tsx), [chronological navigation tests](../../../src/modules/dives/server/queries.integration.test.ts), and [profile-chart tests](../../../src/routes/dives/$diveId/-lib/profile-chart.test.ts).
 - Story 2, FR-004–FR-007, SC-002: [dive mutations](../../../src/modules/dives/server/mutations.server.ts), [editor](../../../src/routes/dives/-components/dive-editor.tsx), [mutation tests](../../../src/modules/dives/server/mutations.integration.test.ts), and [manual schematic](../../../src/routes/dives/$diveId/-components/manual-dive-diagram.tsx).
 - Story 3, FR-008–FR-009, SC-003: [merge service](../../../src/modules/dives/server/merge.server.ts), [merge tests](../../../src/modules/dives/merge.test.ts), [merge integration tests](../../../src/modules/dives/server/merge.integration.test.ts), and [merged-source import regression](../../../src/modules/integrations/server/import-service.integration.test.ts).

@@ -35,7 +35,7 @@ gear, and paper-logbook values; edit it and reopen the saved record.
 **Acceptance Scenarios**:
 
 1. **Given** valid dive details, **When** I save them, **Then** the dive retains the supplied site, taxonomy choices, conditions, notes, tank mixtures and pressures, people, and equipment.
-2. **Given** a dive without recorded samples, **When** I open it, **Then** I see a schematic explicitly marked not to scale, with unknown values distinguished from zero.
+2. **Given** a dive without recorded samples, **When** I open it, **Then** I see a schematic explicitly marked not to scale, with missing depth and pressure-group values shown as unknown; a duration left blank when saving is stored as zero and displayed as `0 min`.
 3. **Given** an average depth greater than maximum depth or an invalid tank mixture, **When** I save, **Then** validation rejects the change with an explanation.
 4. **Given** an imported tank, **When** I change its editable values, **Then** its existing recording metadata is retained; only tanks I remove are removed.
 5. **Given** an existing dive, **When** I request deletion, **Then** the interface requires confirmation before deleting it.
@@ -73,7 +73,7 @@ signals, and a prior-dive count; inspect statistics and verification findings.
 
 - Empty logbooks and searches with no matches have an explicit empty state.
 - Requested pages outside the available range resolve to valid boundaries.
-- Unknown measurements remain absent; they are not represented as measured zeros.
+- Missing depth and pressure-group values remain unknown; a blank manual duration is stored as zero and displays as `0 min`, so duration does not have the same unknown-value representation.
 - A manual schematic is not recorded telemetry or a dive-planning calculation.
 - Merge review warns when the survivor is not the currently viewed dive; merging is not reversible.
 - Duplicate detection is advisory and does not compare dives on different dates.

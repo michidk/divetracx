@@ -34,6 +34,7 @@ As the owner, I can maintain my diver profile, certifications, and agency member
 1. **Given** the owner profile, **When** I save supported personal, contact, insurance, and emergency-contact details, **Then** they are retained on that profile.
 2. **Given** an existing agency, **When** I add a certification or membership, **Then** it is linked to the owner and can be reopened and updated.
 3. **Given** a certification with stored card scans, **When** I confirm its deletion, **Then** the credential is removed and its stored scans are cleaned up.
+4. **Given** a Garmin-imported certification with no agency, **When** I inspect it, **Then** its qualification remains available without claiming an agency was supplied; normal manual credential saves still require a valid agency.
 
 ### User Story 3 - Choose what appears on my diver card (Priority: P2)
 
@@ -45,7 +46,7 @@ and independently toggle insurance and emergency-contact visibility.
 
 **Acceptance Scenarios**:
 
-1. **Given** owner certifications, **When** I star up to eight, **Then** only starred certifications appear on the card; featuring a ninth is rejected, including competing requests.
+1. **Given** certifications in the profile list, **When** I star up to eight, **Then** only starred certifications appear on the card; featuring a ninth is rejected, including competing requests. The list and limit cover all profile certifications, not only rows assigned to the primary diver.
 2. **Given** insurance and emergency-contact details, **When** I turn off either card-visibility control, **Then** that group is omitted from the card independently of the other group, without erasing its stored profile values.
 3. **Given** no portrait or an unavailable agency image, **When** the card renders, **Then** the illustrated diver or agency-initial fallback is used and full credential labels remain available.
 
@@ -53,6 +54,7 @@ and independently toggle insurance and emergency-contact visibility.
 
 - A person can exist without shared dives, credentials, a portrait, or contact details.
 - A credential or membership cannot be saved against a nonexistent agency.
+- Imported owner certifications can lack an agency. Profile certification loading and the eight-item limit are not filtered by primary-diver ownership; a certification assigned to another diver or no diver can appear in the list and, when starred, on the card. Buddy credentials use a separate list.
 - The featured-certification limit remains eight when several changes happen concurrently.
 - Unknown card fields are not replaced with fictional personal data.
 - Card visibility is presentation control, not permission to publish the underlying logbook or export.
@@ -62,11 +64,11 @@ and independently toggle insurance and emergency-contact visibility.
 ### Functional Requirements
 
 - **FR-001**: The owner MUST be able to create, inspect, edit, and request confirmed deletion of buddy records and inspect their shared dives.
-- **FR-002**: Buddy and owner credentials and agency memberships MUST remain associated with the correct person and reference an existing agency.
+- **FR-002**: Manual buddy and owner credential and membership saves MUST associate the record with the intended person and an existing agency. Imported profile certifications can have no agency or assigned diver; their presentation has the ownership limitation described in FR-006.
 - **FR-003**: The owner MUST be able to maintain their profile's supported identity, contact, insurance, and emergency-contact fields.
 - **FR-004**: Certifications and memberships MUST support their existing create, inspect, update, and delete workflows; deleting a certification MUST clean up its stored scans.
 - **FR-005**: Duplicate buddy memberships and missing-agency references MUST produce explanatory validation errors.
-- **FR-006**: The generated diver card MUST show only the owner's starred certifications and MUST enforce a maximum of eight, including concurrent changes.
+- **FR-006**: The generated diver card MUST show only starred profile certifications and MUST enforce a maximum of eight across the profile certification list, including concurrent changes. Neither the list nor the feature limit is scoped to the primary diver; owner-only filtering is not implemented.
 - **FR-007**: Insurance and emergency-contact card visibility MUST be independently controllable without deleting the stored values; their existing default is visible when information is present.
 - **FR-008**: Person portraits and agency images MUST have their documented visual fallbacks; card labels MUST retain full certification names.
 - **FR-009**: The owner MUST be able to maintain the agency reference list used by credentials and memberships through Settings.
@@ -83,8 +85,8 @@ and independently toggle insurance and emergency-contact visibility.
 
 ### Measurable Outcomes
 
-- **SC-001**: Owner and buddy credential examples reopen under exactly the intended person, and invalid-agency or duplicate-membership examples create zero invalid relationships.
-- **SC-002**: Eight certifications can be featured; a ninth is refused until one is unfeatured, and competing requests never exceed eight.
+- **SC-001**: Manually saved owner and buddy credential examples retain their intended person association, and invalid-agency or duplicate-membership examples create zero invalid relationships. An agency-less Garmin qualification remains available in the profile list without an invented issuer.
+- **SC-002**: Eight profile certifications can be featured; a ninth is refused until one is unfeatured, and competing requests never exceed eight. A controlled starred certification belonging to another diver is included in the same list, card selection, and limit rather than being filtered out.
 - **SC-003**: All four combinations of the two card-visibility settings independently show or omit the corresponding sensitive groups while retaining their stored values.
 - **SC-004**: After a confirmed credential deletion, that credential and its scan references no longer appear in the person's record.
 

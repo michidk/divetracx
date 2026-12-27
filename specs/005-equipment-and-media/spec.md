@@ -51,6 +51,7 @@ portrait, and remove a gallery photograph using non-personal images.
 2. **Given** an owner or buddy portrait, **When** I upload one replacement image, **Then** it becomes the current portrait rather than adding a second active portrait.
 3. **Given** an unsupported image, an image exceeding 25 MB, no files, or a nonexistent target, **When** I upload, **Then** the request is rejected with a reason.
 4. **Given** a picture selected for removal, **When** I remove it, **Then** its logbook association and source references are removed and stored original and thumbnail cleanup is attempted; a storage cleanup failure does not restore the removed record.
+5. **Given** the same photograph uploaded twice to the same target, **When** I remove one picture, **Then** cleanup attempts to delete the shared original and thumbnail even though the other picture association remains; the remaining association can therefore reference missing objects.
 
 ### Edge Cases
 
@@ -59,6 +60,7 @@ portrait, and remove a gallery photograph using non-personal images.
 - An inactive or retired designation records equipment state; it is not an automatic safety assessment or notification service.
 - Portrait uploads accept one image at a time; missing portraits use the existing diver illustration.
 - Image uploads require existing record targets; deleting a record reference and deleting stored objects have different failure boundaries.
+- Repeated same-content gallery uploads to the same target share stored objects. Cleanup is not reference-aware and can break a remaining duplicate; preservation of other picture associations does not guarantee their images remain accessible.
 
 ## Requirements *(mandatory)*
 
@@ -71,7 +73,7 @@ portrait, and remove a gallery photograph using non-personal images.
 - **FR-005**: The owner MUST be able to upload photographs for existing dives, sites, and gear, and one replacement portrait at a time for the owner or a buddy.
 - **FR-006**: Uploads MUST reject missing files, unsupported image types, nonexistent targets, and files over the existing 25 MB limit.
 - **FR-007**: Accepted images MUST retain immutable originals and generated thumbnails; a new portrait MUST replace the current portrait association.
-- **FR-008**: Removing a picture MUST remove its logbook record and source references and attempt stored-object cleanup without requiring that cleanup to succeed.
+- **FR-008**: Removing a picture MUST remove its logbook record and source references and attempt stored-object cleanup without requiring that cleanup to succeed. Same-target duplicate uploads share objects; cleanup does not check other picture references and can leave a remaining duplicate without its original or thumbnail.
 
 ### Key Entities
 
@@ -86,7 +88,7 @@ portrait, and remove a gallery photograph using non-personal images.
 - **SC-001**: Every supplied supported equipment field survives a save-and-reopen cycle, while negative-weight and negative-price examples create no invalid value.
 - **SC-002**: A set saved with repeated item selections contains each item once, and replacing its members produces exactly the new ordered membership.
 - **SC-003**: Each supported image target accepts a valid non-personal image, while every exercised invalid-upload case is rejected before creating a picture association.
-- **SC-004**: Replacing a portrait leaves one active portrait association; removing a photograph leaves zero references to that picture even if object cleanup fails.
+- **SC-004**: Replacing a portrait leaves one active portrait association; removing a photograph leaves zero references to that picture even if object cleanup fails. For two same-content gallery uploads to one target, deleting one leaves the other association but attempts deletion of their shared objects.
 
 ## Assumptions
 

@@ -20,6 +20,7 @@ As the owner, I can save a site's descriptive information and reuse it across di
 1. **Given** a site name, **When** I save a site with optional body of water, region, country, depth, altitude, water type, difficulty, rating, and notes, **Then** those supplied values are available when I reopen it.
 2. **Given** a site with associated dives, **When** I open its detail, **Then** I can inspect its dive count, deepest dive, last visit, and related dives.
 3. **Given** a missing name or out-of-range coordinate, **When** I save, **Then** the invalid value is rejected rather than silently used.
+4. **Given** a saved site, **When** I confirm its deletion, **Then** it is removed from the site list and map on success; a failed deletion displays an error rather than appearing successful.
 
 ### User Story 2 - Locate sites without typing coordinates (Priority: P2)
 
@@ -69,6 +70,7 @@ select a valid map location and inspect the resulting site marker.
 - **SC-002**: Every mapped site in a controlled set has a valid coordinate pair, and zero unlocated sites acquire invented positions.
 - **SC-003**: For three visits with known dates and depths, the site reports exactly three dives, the known maximum depth, and the latest visit date.
 - **SC-004**: Missing-name and out-of-range-coordinate examples are rejected without creating a partial site.
+- **SC-005**: Confirming deletion of a controlled site removes it from the site list and map; a failed-delete example reports an error and does not report successful removal.
 
 ## Assumptions
 

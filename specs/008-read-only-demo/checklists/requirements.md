@@ -39,6 +39,6 @@
 ## Evidence and Coverage
 
 - Story 1, FR-001–FR-003, SC-001–SC-002: [demo fixtures](../../../src/db/demo-fixtures.ts), [fixture privacy and seven-profile tests](../../../src/db/demo-fixtures.test.ts), [demo data entry](../../../src/db/demo.ts), and [root presentation](../../../src/routes/__root.tsx).
-- Story 2, FR-004 and FR-006, SC-003–SC-004: [demo write guard](../../../src/lib/server/demo-mode.server.ts) and [read/write and ordinary-edition tests](../../../src/lib/server/demo-mode.server.test.ts).
-- Privacy exclusions, FR-005, SC-001: [fixture privacy test](../../../src/db/demo-fixtures.test.ts) and [demo snapshot generator](../../../scripts/generate-demo-snapshot.ts).
+- Story 2, FR-004 and FR-006, SC-003–SC-004: [demo write guard](../../../src/lib/server/demo-mode.server.ts), [middleware registration](../../../src/start.ts), and [read/write and ordinary-edition tests](../../../src/lib/server/demo-mode.server.test.ts). The [server dispatch order](../../../src/server.ts) and [MCP handler](../../../src/modules/mcp/server/http.server.ts) establish the separate MCP exception; the guard tests do not establish endpoint-wide read-only enforcement.
+- Privacy exclusions, FR-005, SC-001: [fixture privacy test](../../../src/db/demo-fixtures.test.ts), [demo snapshot generator](../../../scripts/generate-demo-snapshot.ts), and [migration-created integration metadata and initial state](../../../drizzle/0012_wealthy_mephisto.sql). The snapshot generator applies migrations before seeding fixtures; the privacy exclusions do not assert an empty integrations table.
 - The sample dataset, public read experience, and write restrictions are separate requirements. No production database, browser session, or personal image is used as evidence in these artifacts.
