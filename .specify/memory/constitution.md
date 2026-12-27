@@ -131,8 +131,7 @@ actually been implemented and verified.
 ## Known Baseline Limitations
 
 - [Import synchronization](../../specs/002-import-synchronization/spec.md): changed
-  source-produced fields can overwrite owner edits, full replacement affects all
-  integrations' produced records and checkpoints, and diagnostics retained on successful runs are not
+  source-produced fields can overwrite owner edits, and diagnostics retained on successful runs are not
   displayed in import history; failure and timeout paths record errors instead.
 - [People and credentials](../../specs/004-people-and-credentials/spec.md): the
   profile certification list and feature limit are not scoped to the primary diver.

@@ -1,8 +1,10 @@
 import '@tanstack/react-start/server-only'
 
 import { and, eq, inArray } from 'drizzle-orm'
+import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import type { DatabaseTransaction } from '@/db'
 import {
+  agencyMemberships,
   boats,
   buddies,
   certifications,
@@ -15,6 +17,7 @@ import {
   dives,
   diveTypes,
   equipment,
+  equipmentSetItems,
   equipmentSets,
   externalRecordLinks,
   externalRecords,
@@ -120,21 +123,87 @@ async function deleteCanonicalRows(
   }
 }
 
+/**
+ * Reference rows that records outside a replacement may still point at. Their
+ * foreign keys are `set null` or `cascade`, so deleting one that is in use
+ * would silently strip it from a dive the replacement was meant to leave alone.
+ */
+async function canonicalIdsInUse(
+  transaction: DatabaseTransaction,
+  entityType: CanonicalEntityType,
+  ids: string[],
+): Promise<Set<string>> {
+  const used = new Set<string>()
+  if (ids.length === 0) return used
+  const collect = async (column: AnyPgColumn) => {
+    const rows = await transaction
+      .selectDistinct({ id: column })
+      .from(column.table)
+      .where(inArray(column, ids))
+    for (const row of rows) if (typeof row.id === 'string') used.add(row.id)
+  }
+  const referencing: Partial<Record<CanonicalEntityType, AnyPgColumn[]>> = {
+    boat: [dives.boatId],
+    equipment: [
+      diveEquipment.equipmentId,
+      equipmentSetItems.equipmentId,
+      pictures.equipmentId,
+    ],
+    buddy: [diveBuddies.buddyId, certifications.instructorBuddyId, pictures.buddyId],
+    shop: [dives.shopId],
+    dive_type: [dives.diveTypeId],
+    dive_site: [dives.siteId, pictures.siteId],
+    diver: [
+      dives.diverId,
+      equipment.diverId,
+      certifications.diverId,
+      agencyMemberships.diverId,
+      pictures.diverId,
+    ],
+  }
+  for (const column of referencing[entityType] ?? []) await collect(column)
+  return used
+}
+
+/**
+ * Removes what one integration produced so a full import can rebuild it.
+ * Records another integration also produced, records that were only matched,
+ * and reference rows still used by a surviving record all stay, as do every
+ * other integration's source records and progress.
+ */
 export async function replaceImportedCanonicalDataset(
   transaction: DatabaseTransaction,
+  integrationKey: string,
   signal: AbortSignal,
 ) {
   signal.throwIfAborted()
   const allLinks = await transaction
     .select({
+      integrationKey: externalRecords.integrationKey,
       canonicalEntityType: externalRecordLinks.canonicalEntityType,
       canonicalEntityId: externalRecordLinks.canonicalEntityId,
       role: externalRecordLinks.role,
     })
     .from(externalRecordLinks)
+    .innerJoin(
+      externalRecords,
+      eq(externalRecordLinks.externalRecordId, externalRecords.id),
+    )
   // Matched records existed before any import and were only enriched;
   // replacing the imported dataset must leave them in place.
-  const links = allLinks.filter((link) => link.role !== MATCHED_LINK_ROLE)
+  const produced = allLinks.filter((link) => link.role !== MATCHED_LINK_ROLE)
+  const canonicalKey = (link: {
+    canonicalEntityType: string
+    canonicalEntityId: string
+  }) => `${link.canonicalEntityType}:${link.canonicalEntityId}`
+  const producedElsewhere = new Set(
+    produced.filter((link) => link.integrationKey !== integrationKey).map(canonicalKey),
+  )
+  const links = produced.filter(
+    (link) =>
+      link.integrationKey === integrationKey &&
+      !producedElsewhere.has(canonicalKey(link)),
+  )
 
   const unknownTypes = [
     ...new Set(
@@ -157,17 +226,26 @@ export async function replaceImportedCanonicalDataset(
     idsByType.set(link.canonicalEntityType, ids)
   }
 
+  // Dependents go first, so by the time a reference row is checked only
+  // records that survive the replacement can still be using it.
   for (const entityType of CANONICAL_DELETE_ORDER) {
     signal.throwIfAborted()
-    await deleteCanonicalRows(transaction, entityType, [
-      ...(idsByType.get(entityType) ?? []),
-    ])
+    const ids = [...(idsByType.get(entityType) ?? [])]
+    const inUse = await canonicalIdsInUse(transaction, entityType, ids)
+    await deleteCanonicalRows(
+      transaction,
+      entityType,
+      ids.filter((id) => !inUse.has(id)),
+    )
   }
 
-  await transaction.delete(externalRecords)
+  await transaction
+    .delete(externalRecords)
+    .where(eq(externalRecords.integrationKey, integrationKey))
   await transaction
     .update(integrationState)
     .set({ state: {}, lastSuccessfulRunId: null, updatedAt: new Date() })
+    .where(eq(integrationState.integrationKey, integrationKey))
 }
 
 export async function observeExternalRecords(

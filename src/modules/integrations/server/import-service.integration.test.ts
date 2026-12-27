@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { desc, eq } from 'drizzle-orm'
 import { closeDb, getDb } from '@/db'
 import {
+  diveSites,
   dives,
   externalRecordLinks,
   externalRecords,
@@ -105,6 +106,12 @@ const connector: IntegrationConnector = {
   },
 }
 
+const OTHER_INTEGRATION_KEY = 'test-import-other'
+const otherConnector: IntegrationConnector = {
+  ...connector,
+  descriptor: { ...connector.descriptor, key: OTHER_INTEGRATION_KEY },
+}
+
 function diveRecord(
   identityKey: string,
   maximumDepthMeters: number,
@@ -135,6 +142,10 @@ describe.skipIf(!enabled)('generic import service database contract', () => {
       .where(eq(externalRecords.integrationKey, INTEGRATION_KEY))
     await db.delete(importRuns).where(eq(importRuns.integrationKey, INTEGRATION_KEY))
     await db.delete(integrations).where(eq(integrations.key, INTEGRATION_KEY))
+    await db
+      .delete(importRuns)
+      .where(eq(importRuns.integrationKey, OTHER_INTEGRATION_KEY))
+    await db.delete(integrations).where(eq(integrations.key, OTHER_INTEGRATION_KEY))
   })
 
   afterAll(async () => {
@@ -220,6 +231,68 @@ describe.skipIf(!enabled)('generic import service database contract', () => {
     await expect(performFullImport(connector, { trigger: 'schedule' })).rejects.toThrow(
       'Full imports must be initiated manually',
     )
+  })
+
+  test('full import leaves other integrations and rows still in use alone', async () => {
+    const db = getDb()
+    batch = { records: [diveRecord('other-1', 22)], cursor: 'other-1' }
+    await performIncrementalImport(otherConnector, { trigger: 'manual' })
+    const otherBefore = await db
+      .select()
+      .from(externalRecords)
+      .where(eq(externalRecords.integrationKey, OTHER_INTEGRATION_KEY))
+    expect(otherBefore).toHaveLength(1)
+
+    // A site this integration produced, used by a hand-logged dive.
+    const [site] = await db
+      .insert(diveSites)
+      .values({ name: 'Scoped replacement reef' })
+      .returning({ id: diveSites.id })
+    if (!site) throw new Error('Could not create the site')
+    const [siteRecord] = await db
+      .insert(externalRecords)
+      .values({
+        integrationKey: INTEGRATION_KEY,
+        entityType: 'site',
+        identityKey: 'site-1',
+        rawPayload: {},
+        contentHash: 'site-1',
+      })
+      .returning({ id: externalRecords.id })
+    if (!siteRecord) throw new Error('Could not create the site record')
+    await db.insert(externalRecordLinks).values({
+      externalRecordId: siteRecord.id,
+      canonicalEntityType: 'dive_site',
+      canonicalEntityId: site.id,
+    })
+    const [manual] = await db
+      .insert(dives)
+      .values({ diveDate: '2026-08-02', durationSeconds: 900, siteId: site.id })
+      .returning({ id: dives.id })
+
+    batch = { records: [diveRecord('scoped-replacement', 31)], cursor: 'full-2' }
+    await performFullImport(connector, { trigger: 'manual' })
+
+    const otherAfter = await db
+      .select()
+      .from(externalRecords)
+      .where(eq(externalRecords.integrationKey, OTHER_INTEGRATION_KEY))
+    expect(otherAfter.map((record) => record.id)).toEqual(
+      otherBefore.map((record) => record.id),
+    )
+    const [otherState] = await db
+      .select({ state: integrationState.state })
+      .from(integrationState)
+      .where(eq(integrationState.integrationKey, OTHER_INTEGRATION_KEY))
+    expect(otherState?.state).toEqual({ cursor: 'other-1' })
+    const remaining = await db.select().from(dives)
+    expect(remaining.some((dive) => dive.maximumDepthMeters === '22.00')).toBe(true)
+    expect(remaining.some((dive) => dive.maximumDepthMeters === '40.00')).toBe(false)
+    expect(remaining.find((dive) => dive.id === manual?.id)?.siteId).toBe(site.id)
+
+    await db
+      .delete(externalRecords)
+      .where(eq(externalRecords.integrationKey, OTHER_INTEGRATION_KEY))
   })
 
   test('keeps a merged dive syncing without undoing the merge', async () => {

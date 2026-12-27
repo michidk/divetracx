@@ -199,7 +199,11 @@ async function performLockedImport<TData>(
         sql`select set_config('statement_timeout', ${`${remainingMs}ms`}, true)`,
       )
       if (mode === 'full') {
-        await replaceImportedCanonicalDataset(transaction, signal)
+        await replaceImportedCanonicalDataset(
+          transaction,
+          connector.descriptor.key,
+          signal,
+        )
       }
       const observed = await observeExternalRecords(
         transaction,

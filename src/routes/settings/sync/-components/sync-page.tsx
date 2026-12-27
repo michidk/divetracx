@@ -432,7 +432,7 @@ export function SyncPage({
 
   async function fullImport(integration: Integration) {
     const confirmation = window.prompt(
-      `A full ${integration.descriptor.displayName} import replaces every canonical record that came from an integration. Locally created, unlinked records are preserved. Type REPLACE to continue.`,
+      `A full ${integration.descriptor.displayName} import replaces the records ${integration.descriptor.displayName} produced. Records from other integrations, records you created, and anything still used by them are preserved. Type REPLACE to continue.`,
     )
     if (confirmation !== 'REPLACE') return
     const key = integration.descriptor.key as IntegrationKey
