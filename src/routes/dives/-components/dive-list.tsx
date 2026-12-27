@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { diveTypeIcon } from '@/components/dive-type-icon'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { mediaUrl } from '@/lib/public-url'
 import {
   formatDiveDate,
   formatDuration,
@@ -13,10 +14,6 @@ import {
 import type { getDives } from '@/modules/dives/server/queries'
 
 type DiveListData = Awaited<ReturnType<typeof getDives>>
-
-function mediaUrl(path: string) {
-  return `/media/${path.split('/').map(encodeURIComponent).join('/')}`
-}
 
 export function DiveList({ list, search }: { list: DiveListData; search: string }) {
   const navigate = useNavigate()

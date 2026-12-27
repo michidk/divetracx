@@ -2,14 +2,11 @@ import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import diverFallbackUrl from '@/assets/diver-fallback.png?url'
 import { Badge } from '@/components/ui/badge'
+import { mediaUrl } from '@/lib/public-url'
 import type { getBuddies } from '@/modules/buddies/server/queries'
 import { formatDiveDate, formatPersonName } from '@/modules/dives/format'
 
 type BuddiesData = Awaited<ReturnType<typeof getBuddies>>
-
-function mediaUrl(path: string) {
-  return `/media/${path.split('/').map(encodeURIComponent).join('/')}`
-}
 
 function profileImageUrl(buddy: BuddiesData[number]) {
   const imagePath =

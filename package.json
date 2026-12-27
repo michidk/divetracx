@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/michidk/divetracx.git"
   },
-  "homepage": "https://divetracx.vercel.app",
+  "homepage": "https://michidk.github.io/divetracx/",
   "bugs": "https://github.com/michidk/divetracx/issues",
   "packageManager": "bun@1.5.0",
   "engines": {
@@ -18,7 +18,7 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "build": "vite build",
-    "build:demo": "bun run scripts/generate-demo-snapshot.ts && DIVETRACX_EDITION=demo vite build && bun run scripts/copy-pglite-assets.ts",
+    "build:demo": "bun run scripts/generate-demo-snapshot.ts && DIVETRACX_EDITION=demo vite build && bun run scripts/write-demo-static-files.ts",
     "start": "bun .output/server/index.mjs",
     "generate-routes": "tsr generate",
     "check": "biome check .",
@@ -52,6 +52,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-start": "^1.170.3",
+    "@tanstack/start-static-server-functions": "1.167.47",
     "axios-cookiejar-support": "7.0.1",
     "better-sqlite3": "13.2.0",
     "class-variance-authority": "^0.7.1",
@@ -91,6 +92,7 @@
     "vite": "8.4.6"
   },
   "patchedDependencies": {
-    "garmin-connect-2fa@1.6.3": "patches/garmin-connect-2fa@1.6.3.patch"
+    "garmin-connect-2fa@1.6.3": "patches/garmin-connect-2fa@1.6.3.patch",
+    "@tanstack/start-static-server-functions@1.167.47": "patches/@tanstack%2Fstart-static-server-functions@1.167.47.patch"
   }
 }

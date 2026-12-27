@@ -22,6 +22,7 @@ import { PhotoManager } from '@/components/photo-manager'
 import { PictureGallery } from '@/components/picture-gallery'
 import { StatCard } from '@/components/stat-card'
 import { Badge } from '@/components/ui/badge'
+import { mediaUrl } from '@/lib/public-url'
 import { diveBuddyRoleLabel } from '@/modules/dives/buddy-role'
 import { entryTypeLabel, waterTypeLabel } from '@/modules/dives/codes'
 import { isCriticalDiveEvent } from '@/modules/dives/dive-events'
@@ -95,7 +96,7 @@ function heroMediaUrl(photo: {
   thumbnailStoragePath: string | null
 }) {
   const path = photo.thumbnailStoragePath ?? photo.storagePath ?? ''
-  return `/media/${path.split('/').map(encodeURIComponent).join('/')}`
+  return mediaUrl(path)
 }
 
 function formatRecordTime(value: Date | string | null) {

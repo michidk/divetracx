@@ -82,8 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-amber-950">
           <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 text-center text-sm font-medium">
             <LockKeyholeIcon />
-            Demo mode: explore sample data; changes are disabled. First loads may be
-            slower while the demo wakes up.
+            Demo mode: explore sample data; changes are disabled.
           </div>
         </div>
       ) : null}

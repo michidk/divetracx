@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ImageLightbox } from '@/components/image-lightbox'
+import { mediaUrl } from '@/lib/public-url'
 
 export interface GalleryPicture {
   id: string
@@ -7,10 +8,6 @@ export interface GalleryPicture {
   storagePath: string | null
   thumbnailStoragePath: string | null
   description: string | null
-}
-
-function mediaUrl(path: string) {
-  return `/media/${path.split('/').map(encodeURIComponent).join('/')}`
 }
 
 export function PictureGallery({

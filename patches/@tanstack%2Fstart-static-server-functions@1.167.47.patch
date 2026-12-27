@@ -1,0 +1,14 @@
+diff --git a/dist/esm/staticFunctionMiddleware.js b/dist/esm/staticFunctionMiddleware.js
+index 178568f89187fc77113d9b8197dbf497f2d7cf51..ff473c578516a2b50c12a3ca93c97eb0d7724f35 100644
+--- a/dist/esm/staticFunctionMiddleware.js
++++ b/dist/esm/staticFunctionMiddleware.js
+@@ -55,7 +55,8 @@ const fetchItem = async ({ data, functionId }) => {
+ 		functionId,
+ 		hash
+ 	});
+-	return fetch(url, { method: "GET" }).then((r) => r.json()).then((d) => fromJSON(d, { plugins: getSerovalPlugins(defaultSerovalDeserializerPlugins) }));
++	// Patched: honor the router base path so the cache resolves on a subpath host.
++	return fetch(`/${process.env.TSS_ROUTER_BASEPATH ?? ""}${url}`.replace(/\/+/g, "/"), { method: "GET" }).then((r) => r.json()).then((d) => fromJSON(d, { plugins: getSerovalPlugins(defaultSerovalDeserializerPlugins) }));
+ };
+ const staticFunctionMiddleware = createMiddleware({ type: "function" }).client(async (ctx) => {
+ 	if (process.env.NODE_ENV === "production" && typeof document !== "undefined") {

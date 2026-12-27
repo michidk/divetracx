@@ -4,15 +4,12 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { CertificationCard } from '@/components/certification-card'
 import { Button } from '@/components/ui/button'
+import { mediaUrl } from '@/lib/public-url'
 import { formatDiveDate, formatPersonName } from '@/modules/dives/format'
 import { setCertificationCardFeature } from '@/modules/profile/server/certifications'
 import type { getProfile } from '@/modules/profile/server/queries'
 
 type Certification = Awaited<ReturnType<typeof getProfile>>['certifications'][number]
-
-function mediaUrl(path: string) {
-  return `/media/${path.split('/').map(encodeURIComponent).join('/')}`
-}
 
 function scanSrc(scan: Certification['scans'][number] | undefined) {
   const path = scan?.thumbnailStoragePath ?? scan?.storagePath

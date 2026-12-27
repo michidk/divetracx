@@ -16,7 +16,6 @@ charts/
 .claude/
 .serena/
 .secrets/
-.vercel/
 .playwright-mcp/
 logs/
 /backups/

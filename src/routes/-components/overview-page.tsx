@@ -13,6 +13,7 @@ import {
 import { diveTypeIcon } from '@/components/dive-type-icon'
 import { StatCard } from '@/components/stat-card'
 import { DEMO_MODE } from '@/lib/build-mode'
+import { mediaUrl } from '@/lib/public-url'
 import type { getDashboard } from '@/modules/dives/server/queries'
 
 type DashboardData = Awaited<ReturnType<typeof getDashboard>>
@@ -28,10 +29,6 @@ function formatDate(value: string | null) {
   return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(
     new Date(`${value}T00:00:00`),
   )
-}
-
-function mediaUrl(path: string) {
-  return `/media/${path.split('/').map(encodeURIComponent).join('/')}`
 }
 
 export function OverviewPage({ data }: { data: DashboardData }) {

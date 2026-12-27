@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { CertificationCard } from '@/components/certification-card'
 import { DeleteRecordButton } from '@/components/delete-record-button'
 import { EntityForm } from '@/components/entity-form'
+import { mediaUrl } from '@/lib/public-url'
 import { presentationList } from '@/modules/data/field-contract'
 import { formatPersonName } from '@/modules/dives/format'
 import { AgencyMark } from '@/modules/profile/components/agency-mark'
@@ -19,10 +20,6 @@ import {
 } from '@/modules/profile/server/queries'
 
 const certificationPresentation = presentationList(certificationContract)
-
-function mediaUrl(path: string) {
-  return `/media/${path.split('/').map(encodeURIComponent).join('/')}`
-}
 
 function scanMediaUrl(
   scan: { thumbnailStoragePath: string | null; storagePath: string | null } | undefined,

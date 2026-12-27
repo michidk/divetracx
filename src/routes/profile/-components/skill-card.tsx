@@ -2,9 +2,10 @@ import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { ImageLightbox } from '@/components/image-lightbox'
 import { Button } from '@/components/ui/button'
+import { publicUrl } from '@/lib/public-url'
 
 export function SkillCard({ imageVersion }: { imageVersion: string }) {
-  const previewUrl = `/profile-card.png?v=${encodeURIComponent(imageVersion)}`
+  const previewUrl = publicUrl(`profile-card.png?v=${encodeURIComponent(imageVersion)}`)
   const [lightboxOpen, setLightboxOpen] = useState(false)
 
   return (
@@ -22,7 +23,7 @@ export function SkillCard({ imageVersion }: { imageVersion: string }) {
           </p>
         </div>
         <Button
-          render={<a href="/profile-card.png?download=1" download />}
+          render={<a href={publicUrl('profile-card.png?download=1')} download />}
           nativeButton={false}
           variant="outline"
           size="sm"

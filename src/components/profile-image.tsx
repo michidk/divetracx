@@ -3,6 +3,7 @@ import { Camera, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import diverFallbackUrl from '@/assets/diver-fallback.png?url'
 import { Button } from '@/components/ui/button'
+import { mediaUrl } from '@/lib/public-url'
 import { deletePicture } from '@/modules/media/server/mutations'
 
 export interface ProfileImageRecord {
@@ -12,10 +13,6 @@ export interface ProfileImageRecord {
 }
 
 type ProfileImageTarget = 'profile' | 'buddy'
-
-function mediaUrl(path: string) {
-  return `/media/${path.split('/').map(encodeURIComponent).join('/')}`
-}
 
 export function ProfileImage({
   target,

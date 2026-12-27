@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-r
 import { AppError } from '@/components/app-error'
 import { AppShell } from '@/components/app-shell'
 import { Toaster } from '@/components/ui/toaster'
+import { publicUrl } from '@/lib/public-url'
 import '../styles.css'
 
 export const Route = createRootRoute({
@@ -19,7 +20,7 @@ export const Route = createRootRoute({
       },
       {
         property: 'og:image',
-        content: 'https://divetracx.vercel.app/social-preview.png',
+        content: 'https://michidk.github.io/divetracx/social-preview.png',
       },
       { property: 'og:image:width', content: '1280' },
       { property: 'og:image:height', content: '640' },
@@ -30,8 +31,8 @@ export const Route = createRootRoute({
       { name: 'twitter:card', content: 'summary_large_image' },
     ],
     links: [
-      { rel: 'icon', type: 'image/png', href: '/divetracx-logo-v2.png' },
-      { rel: 'apple-touch-icon', href: '/divetracx-logo-v2.png' },
+      { rel: 'icon', type: 'image/png', href: publicUrl('divetracx-logo-v2.png') },
+      { rel: 'apple-touch-icon', href: publicUrl('divetracx-logo-v2.png') },
     ],
   }),
   component: () => (

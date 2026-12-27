@@ -28,5 +28,4 @@ node_modules
 /*.dump
 
 # Deployment
-.vercel
 .demo-build

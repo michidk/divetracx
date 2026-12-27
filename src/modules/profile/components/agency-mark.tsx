@@ -1,3 +1,4 @@
+import { publicUrl } from '@/lib/public-url'
 import { cn } from '@/lib/utils'
 import {
   type AgencyDisplayRecord,
@@ -28,7 +29,7 @@ export function AgencyMark({
       <span aria-hidden="true">{agencyInitials(agency.name)}</span>
       {agency.logoSrc ? (
         <img
-          src={agency.logoSrc}
+          src={publicUrl(agency.logoSrc)}
           alt=""
           aria-hidden="true"
           className={cn(

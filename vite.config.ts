@@ -12,31 +12,39 @@ if (divetracxEdition !== 'standard' && divetracxEdition !== 'demo') {
   throw new Error('DIVETRACX_EDITION must be standard or demo')
 }
 
+const demoMedia = [
+  'profile-diver.webp',
+  'wreck-diver-front.webp',
+  'wreck-diver-back.webp',
+  'coral-lantern-reef.webp',
+  'azure-step-wall.webp',
+  'north-basin-wreck.webp',
+].map((filename): [string, string] => [
+  `media/demo/${filename}`,
+  `scripts/seed-assets/demo/${filename}`,
+])
+
 const demoAssets = () => ({
   name: 'divetracx-demo-assets',
-  generateBundle(this: { emitFile: (asset: object) => void }) {
-    for (const filename of [
-      'profile-diver.webp',
-      'wreck-diver-front.webp',
-      'wreck-diver-back.webp',
-      'coral-lantern-reef.webp',
-      'azure-step-wall.webp',
-      'north-basin-wreck.webp',
-    ]) {
-      this.emitFile({
-        type: 'asset',
-        fileName: `media/demo/${filename}`,
-        source: readFileSync(resolve('scripts/seed-assets/demo', filename)),
-      })
+  generateBundle(this: {
+    environment: { name: string }
+    emitFile: (asset: object) => void
+  }) {
+    if (this.environment.name !== 'client') return
+    for (const [fileName, source] of demoMedia) {
+      this.emitFile({ type: 'asset', fileName, source: readFileSync(resolve(source)) })
     }
   },
 })
 
 export default defineConfig({
+  // The demo is a GitHub Pages project site, served below the repository name.
+  base: divetracxEdition === 'demo' ? '/divetracx/' : '/',
   server: { allowedHosts: true },
   preview: { allowedHosts: true },
   define: {
     __DIVETRACX_DEMO_MODE__: JSON.stringify(divetracxEdition === 'demo'),
+    __DIVETRACX_BUILD_ROOT__: JSON.stringify(resolve('.')),
   },
   resolve: {
     alias:
@@ -50,9 +58,27 @@ export default defineConfig({
     devMigrations(),
     ...(divetracxEdition === 'demo' ? [demoAssets()] : []),
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart(
+      divetracxEdition === 'demo'
+        ? {
+            prerender: {
+              enabled: true,
+              crawlLinks: true,
+              // A page that fails to render fails the build instead of the demo.
+              failOnError: true,
+              // PGlite is a single connection.
+              concurrency: 1,
+              // The preview server occasionally drops its first connections.
+              retryCount: 3,
+              // Sync and API endpoints need server credentials the demo does not have;
+              // scripts/write-demo-static-files.ts saves the binary profile card.
+              filter: (page) => !/\/settings\/sync|\/api\/|\.png/.test(page.path),
+            },
+          }
+        : {},
+    ),
     nitro({
-      preset: divetracxEdition === 'demo' ? 'vercel' : 'bun',
+      preset: 'bun',
       routes: {
         ...(divetracxEdition === 'demo'
           ? {}

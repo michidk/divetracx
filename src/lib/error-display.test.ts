@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { getErrorDisplayState } from '@/lib/error-display'
+import { DEMO_UNAVAILABLE_MESSAGE, getErrorDisplayState } from '@/lib/error-display'
 
 describe('error display state', () => {
+  test('explains what the static demo does not include', () => {
+    expect(getErrorDisplayState(new Error(DEMO_UNAVAILABLE_MESSAGE)).title).toBe(
+      'Not available in the demo',
+    )
+  })
+
   test('classifies a missing database configuration', () => {
     expect(
       getErrorDisplayState(new Error('DATABASE_URL environment variable is required')),

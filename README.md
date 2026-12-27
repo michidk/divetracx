@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://divetracx.vercel.app/"><b>Live demo</b></a>
+  <a href="https://michidk.github.io/divetracx/"><b>Live demo</b></a>
   &nbsp;·&nbsp;
   <a href="#-getting-dives-in">Import</a>
   &nbsp;·&nbsp;
@@ -33,7 +33,7 @@
 
 > [!TIP]
 > **Try it in ten seconds.** The
-> [read-only demo](https://divetracx.vercel.app/) runs entirely from seven
+> [read-only demo](https://michidk.github.io/divetracx/) runs entirely from seven
 > anonymized sample dives with complete profiles — no account, no database,
 > nothing to install.
 
@@ -494,7 +494,7 @@ migrations.
 | `bun run test:integration:divemate-export` | Run the DiveMate writeback integration tests |
 | `bun run lint:deadcode` | Find unused code and dependencies with Knip |
 | `bun run build` | Build production assets |
-| `bun run build:demo` | Build the database-free Vercel demo |
+| `bun run build:demo` | Build the static GitHub Pages demo |
 | `bun run check:helm` | Lint and template the Helm chart |
 | `bun run verify` | Run the complete local quality gate |
 | `bun run db:generate` | Generate a Drizzle migration after a schema change |
@@ -577,5 +577,5 @@ charts/                     Helm chart
 
 <p align="center">
   Open-source software for people who care about their dives. 🌊<br>
-  <sub><a href="https://divetracx.vercel.app/">Try the demo</a></sub>
+  <sub><a href="https://michidk.github.io/divetracx/">Try the demo</a></sub>
 </p>

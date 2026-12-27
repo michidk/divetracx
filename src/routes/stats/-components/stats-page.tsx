@@ -14,6 +14,7 @@ import {
   Wind,
 } from 'lucide-react'
 import { StatCard } from '@/components/stat-card'
+import { mediaUrl } from '@/lib/public-url'
 import {
   formatDiveDate,
   formatDuration,
@@ -27,10 +28,6 @@ import { DepthTrend } from './depth-trend'
 import { DiveHeatmap } from './dive-heatmap'
 
 type StatisticsData = Awaited<ReturnType<typeof getStatistics>>
-
-function mediaUrl(path: string) {
-  return `/media/${path.split('/').map(encodeURIComponent).join('/')}`
-}
 
 function mixtureName(mixture: NonNullable<StatisticsData['preferredMixture']>) {
   if (mixture.heliumPercent > 0)

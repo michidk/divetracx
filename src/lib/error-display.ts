@@ -4,6 +4,8 @@ export interface ErrorDisplayState {
   hint?: string
 }
 
+export const DEMO_UNAVAILABLE_MESSAGE = 'Not available in the read-only demo'
+
 const DEFAULT_ERROR_STATE: ErrorDisplayState = {
   title: 'Something went wrong',
   message: 'Divetracx could not load this page.',
@@ -33,6 +35,15 @@ function getErrorMessages(error: unknown): string[] {
 
 export function getErrorDisplayState(error: unknown): ErrorDisplayState {
   const message = getErrorMessages(error).join('\n').toLowerCase()
+
+  if (message.includes(DEMO_UNAVAILABLE_MESSAGE.toLowerCase())) {
+    return {
+      title: 'Not available in the demo',
+      message:
+        'The demo is a read-only snapshot, so this page or action is not included.',
+      hint: 'Run Divetracx yourself to use every feature.',
+    }
+  }
 
   if (
     message.includes('database_url') &&
