@@ -32,24 +32,12 @@
 ---
 
 > [!TIP]
-> **Looking for a simple, hosted dive log?** We recommend
-> [OpenDiving](https://opendiving.app). Divetracx follows a different vision:
-> self-hosting, offline mode, deep integrations, and the needs of advanced
-> and technical divers. See [Project direction](#project-direction) for the
-> distinction between that vision and what is available today.
-
-> [!TIP]
 > **Try it in ten seconds.** The
 > [read-only demo](https://divetracx.vercel.app/) runs entirely from seven
 > anonymized sample dives with complete profiles — no account, no database,
 > nothing to install.
 
 <img src=".github/images/overview.webp" alt="Divetracx overview with logbook statistics and recent dives" width="800">
-
-> [!TIP]
-> **Planning your next dive?** [DiveCalc.app](https://divecalc.app/) offers free
-> scuba calculators and practical guides for MOD, SAC/RMV, gas planning,
-> Nitrox, unit conversions, and safer dive preparation.
 
 ## 🤿 What it is
 
@@ -66,8 +54,12 @@ choice.
 
 ## Project direction
 
-OpenDiving and Divetracx serve different needs. We recommend OpenDiving if
-you want a simple, hosted solution without running your own infrastructure.
+> [!TIP]
+> **Looking for a simple, hosted dive log?** We recommend
+> [OpenDiving](https://opendiving.app) if you want to log dives without running
+> your own infrastructure.
+
+OpenDiving and Divetracx serve different needs.
 Choose Divetracx if you want to self-host your logbook and need deep
 integrations and detailed records for advanced or technical diving.
 
@@ -304,6 +296,11 @@ ones in the same canonical model.
 - **Photos** — upload pictures to dives, sites, and gear items; originals stay
   immutable and WebP thumbnails are generated.
 - **Settings** — maintain your own lists of dive types and agencies.
+
+> [!TIP]
+> **Planning your next dive?** [DiveCalc.app](https://divecalc.app/) offers free
+> scuba calculators and practical guides for MOD, SAC/RMV, gas planning,
+> Nitrox, unit conversions, and safer dive preparation.
 
 ### Merging a split dive
 
