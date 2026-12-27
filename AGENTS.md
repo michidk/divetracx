@@ -33,6 +33,8 @@ decisions:
 - Plan optional Immich integration for photos. Asset linking,
   synchronization, and storage behavior are not designed or implemented yet.
   Do not make Immich mandatory for core logbook use.
+- Plan OpenDiving synchronization as a built-in connector, not a separate
+  service. Nothing is implemented; `roadmap.md` lists the intended steps.
 - Preserve dive-verification signatures as a supported logbook concern.
   Imported DiveMate signature images already have a distinct picture kind
   and a dedicated display. Native signature capture is planned, not shipped;
@@ -51,6 +53,8 @@ Keep user-facing setup, configuration, deployment, and demo notes in
 `README.md`, `charts/README.md`, and `.env.example`, not new files under
 `docs/`. `comparison.md` is the source-backed product comparison; distinguish
 implemented features, agreed plans, suggestions, and deliberate exclusions.
+`roadmap.md` lists planned features, undecided ideas, and exclusions; update
+it when a plan changes or ships.
 `DESIGN.md` is the visual and interaction
 contract — consult it before adding or changing UI, and update it when a
 pattern changes.

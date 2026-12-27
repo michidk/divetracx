@@ -1,0 +1,56 @@
+# 🗺️ Divetracx roadmap
+
+What is planned, what is only an idea, and what will not be built. Nothing
+here is shipped, and there are no dates. For what works today, see the
+[README](README.md); for how it compares, see [comparison.md](comparison.md).
+
+## 🚧 Planned
+
+| | What | Status |
+| --- | --- | --- |
+| 🧩 | **Integration architecture** for many integrations, including photo providers and other non-import roles ([#93](https://github.com/michidk/divetracx/issues/93)) | Design open |
+| 🔄 | **OpenDiving sync** as a built-in connector, not a separate service | [Specified](specs/009-opendiving-sync/spec.md), not started |
+| 📴 | **Offline** logbook access and dive logging ([#92](https://github.com/michidk/divetracx/issues/92)) | Not started |
+| 🖼️ | **Immich** photo integration, optional ([#94](https://github.com/michidk/divetracx/issues/94)) | Not designed |
+| ✍️ | **Native signature capture** for dive verification ([#95](https://github.com/michidk/divetracx/issues/95)) | Imported signatures work today |
+| 🧪 | **Technical-diving data fidelity** audit ([#96](https://github.com/michidk/divetracx/issues/96)) | Not started |
+
+### 🔄 OpenDiving sync
+
+Keep a Divetracx logbook and an [OpenDiving](https://opendiving.app) account in
+step. It is a connector next to DiveMate, Garmin, and Subsurface, so it reuses
+the existing record links, checkpoints, schedule, and settings page.
+The [specification](specs/009-opendiving-sync/spec.md) has the details.
+
+- **One direction first.** One side is the source of truth and the other is a
+  copy, so there are no conflicts to resolve. The owner picks the direction;
+  Divetracx to OpenDiving is the default and ships first.
+- **Two-way later, without automatic merging.** A dive changed on both sides
+  since the last sync is skipped and listed for the owner, who picks the
+  version to keep. Needs a stored copy of the last synced state per dive.
+- **Directly through the OpenDiving REST API** with an account API key. It
+  has per-dive read, create, and update endpoints with stable IDs, which the
+  connector stores to update the same dive on later runs.
+- **DiveJSON file import and export** as the offline, no-account fallback.
+
+Fields the receiving side has no place for are dropped: trips, species, and
+separate recordings per computer in OpenDiving; photos and signatures in
+Divetracx.
+
+## 💡 Ideas, not decided
+
+1. 🔄 **Sync you can trust:** preview changed fields, keep provenance, resolve
+   conflicts with manual edits, and make the scope of a full import obvious.
+2. 💾 **Backup and restore:** a tested recovery path for database, media,
+   source links, and original recordings.
+3. 🛠️ **Equipment service:** service history and usage-based reminders.
+4. 🔗 **Credential sharing:** expiring, revocable links with field selection.
+5. ⚙️ **Presets and units:** logging presets and per-dimension units.
+6. 🌦️ **Weather and tides:** optional providers, labelled as estimates.
+7. 🧳 **Trips and courses:** undecided.
+
+## 🚫 Not planned
+
+- **Marine life:** no species catalogs, sighting counts, or biodiversity
+  features.
+- **A mandatory hosted service:** core logbook use stays self-hosted.

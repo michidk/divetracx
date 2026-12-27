@@ -100,6 +100,9 @@ There is no public plugin SDK or dynamic plugin-loading system today.
   self-hosted Immich instance to the logbook. Asset linking, synchronization,
   and storage behavior still need a design; no Immich connector exists yet.
   Immich will not be mandatory for core logbook use.
+- **OpenDiving sync is planned.** A built-in connector to keep a Divetracx
+  logbook and an OpenDiving account in step, one-directional at first, through the
+  OpenDiving API. Nothing is implemented yet.
 - **Signatures already have partial support.** DiveMate signature images are
   imported, stored separately from photos by kind, and shown on the dive's
   detail page. Capturing new signatures in Divetracx is planned, not shipped.
@@ -107,6 +110,8 @@ There is no public plugin SDK or dynamic plugin-loading system today.
 - **Marine-life tracking is deliberately out of scope.** Species catalogs,
   sighting counts, and biodiversity features are not planned. Their absence
   is a scope decision, not a backlog to copy from another logbook.
+
+See the [roadmap](roadmap.md) for everything planned and under consideration.
 
 ### How it compares with OpenDiving
 
@@ -531,6 +536,9 @@ not whether every acceptance scenario has been executed.
 | [Data portability](specs/006-data-portability/spec.md) | Five export formats and explicit DiveMate publication |
 | [Private AI access](specs/007-private-ai-access/spec.md) | Private MCP access, tool controls, and activity history |
 | [Read-only demo](specs/008-read-only-demo/spec.md) | Sample history, privacy exclusions, and mutation restrictions |
+
+One specification describes a planned feature instead of existing behavior:
+[OpenDiving synchronization](specs/009-opendiving-sync/spec.md).
 
 The [project constitution](.specify/memory/constitution.md) captures existing
 engineering constraints. Select a feature explicitly with
