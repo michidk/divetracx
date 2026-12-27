@@ -49,7 +49,7 @@ then exercise a rejected concurrent run and a failed or timed-out run.
 
 1. **Given** a What to sync list, **When** I disable an entity, **Then** later imports skip it without removing existing canonical records; required entities and dependent selections explain their constraints.
 2. **Given** an entity switched back on, **When** I import again, **Then** its source records are reconsidered as new rather than skipped solely because of an old checkpoint.
-3. **Given** a manual or scheduled run, **When** I inspect history, **Then** I can see the source, trigger, status, discovered/new/changed/unchanged/failed counts, and available run error; structured diagnostics are retained with the run but are not displayed in history.
+3. **Given** a manual or scheduled run, **When** I inspect history, **Then** I can see the source, trigger, status, discovered/new/changed/unchanged/failed counts, and available run error; successful runs retain structured diagnostics that history does not display, while failure and timeout paths record errors instead.
 4. **Given** another active import, **When** a new run is attempted, **Then** concurrent application is refused; failed or timed-out runs do not advance successful progress.
 5. **Given** failure of Garmin's optional gear or certification retrieval, **When** dive retrieval succeeds, **Then** the diagnostic is retained without blocking the dive import.
 
@@ -75,7 +75,7 @@ then exercise a rejected concurrent run and a failed or timed-out run.
 - **FR-005**: Garmin matching MUST use the nearest eligible start-time candidate within the existing 45-minute window; missing entry times MUST NOT be invented for matching.
 - **FR-006**: The owner MUST be able to select supported entity kinds per source; required and dependent entity rules MUST be explained and enforced.
 - **FR-007**: Disabling an entity MUST preserve imported canonical records; re-enabling MUST make its source records eligible for import again.
-- **FR-008**: Manual and scheduled synchronization MUST use the same import behavior while recording distinct trigger values, exposing run summaries and errors in history, and retaining structured diagnostics with the run without promising their display in history.
+- **FR-008**: Manual and scheduled synchronization MUST use the same import behavior while recording distinct trigger values and exposing run summaries and available errors in history. Successful runs MUST retain structured diagnostics without promising their display in history; failure and timeout paths record errors instead.
 - **FR-009**: Only one import MUST apply at a time; failed or timed-out imports MUST NOT advance successful import progress.
 - **FR-010**: Garmin login MUST support requested verification and retain only the resulting connection tokens, not the password or verification code.
 - **FR-011**: Failure to retrieve optional Garmin gear or certifications MUST be diagnosed independently from successful dive retrieval.
@@ -84,7 +84,7 @@ then exercise a rejected concurrent run and a failed or timed-out run.
 
 - **Integration**: A supported source, connection state, capabilities, and entity selections.
 - **Source association**: The connection between an imported item and the logbook record it produced or enriched, including its connection to a surviving merged dive.
-- **Import run**: Source, trigger, lifecycle status, counters, error, and progress, with retained diagnostics that are not displayed in history.
+- **Import run**: Source, trigger, lifecycle status, counters, error, and progress, with structured diagnostics retained on successful runs but not displayed in history. Failure and timeout paths record errors instead.
 - **Canonical record**: The owner-editable dive or related entity populated or enriched by a source.
 
 ## Success Criteria *(mandatory)*

@@ -27,7 +27,9 @@ separate, validated, failure-safe replacement operations for source-produced
 records; they MUST preserve manual and merely matched dives.
 
 Manual and scheduled synchronization MUST call the same import service and
-record distinct triggers. Runs MUST expose their status, counters, and
+record distinct triggers. Runs MUST expose their status, counters, and available
+errors; successful runs MUST retain structured diagnostics, which history does
+not display. Failure and timeout paths record errors instead of structured
 diagnostics. Entity selections MUST honor source capabilities and dependencies.
 Merged records MUST retain their provenance so subsequent synchronization does
 not recreate absorbed dives.
@@ -130,14 +132,16 @@ actually been implemented and verified.
 
 - [Import synchronization](../../specs/002-import-synchronization/spec.md): changed
   source-produced fields can overwrite owner edits, full replacement affects all
-  integrations' produced records and checkpoints, and stored diagnostics are not
-  displayed in import history.
+  integrations' produced records and checkpoints, and diagnostics retained on successful runs are not
+  displayed in import history; failure and timeout paths record errors instead.
 - [People and credentials](../../specs/004-people-and-credentials/spec.md): the
   profile certification list and feature limit are not scoped to the primary diver.
 - [Equipment and media](../../specs/005-equipment-and-media/spec.md): duplicate
   uploads to one target can share objects that deletion does not reference-count.
 - [Private AI access](../../specs/007-private-ai-access/spec.md): audit outcomes
-  describe transport success or failure, not tool-level errors or a full client trace.
+  describe transport success or failure for parsed tool calls reaching the handler,
+  not tool-level errors or a full client trace. Host/origin rejections and paused
+  access are not audited, and origin allowlists compare hostnames, not scheme/port.
 - [Demonstration edition](../../specs/008-read-only-demo/spec.md): MCP dispatch
   precedes the demo middleware and has no separate demo mutation restriction.
 
