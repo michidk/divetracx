@@ -4,6 +4,7 @@
 **Created**: 2026-12-27
 **Status**: Draft; planned feature, not implemented.
 **Input**: Keep a Divetracx logbook and an OpenDiving account in step through a built-in integration, one direction first, two-way later without automatic merging.
+**Depends on**: [Integration Layer](../010-integration-layer/spec.md).
 **Related**: [Roadmap](../../roadmap.md#-opendiving-sync), [Import Synchronization](../002-import-synchronization/spec.md), [Data Portability](../006-data-portability/spec.md).
 
 ## User Scenarios & Testing *(mandatory)*

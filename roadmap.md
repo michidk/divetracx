@@ -8,8 +8,8 @@ here is shipped, and there are no dates. For what works today, see the
 
 | | What | Status |
 | --- | --- | --- |
-| 🧩 | **Integration architecture** for many integrations, including photo providers and other non-import roles ([#93](https://github.com/michidk/divetracx/issues/93)) | Design open |
-| 🔄 | **OpenDiving sync** as a built-in connector, not a separate service | [Specified](specs/009-opendiving-sync/spec.md), not started |
+| 🧩 | **Integration architecture** for many integrations, one import/export model, and a shared sync layer; existing integrations move onto it ([#93](https://github.com/michidk/divetracx/issues/93)) | [Specified](specs/010-integration-layer/spec.md), not started |
+| 🔄 | **OpenDiving sync** as a built-in connector, not a separate service ([#97](https://github.com/michidk/divetracx/issues/97)) | [Specified](specs/009-opendiving-sync/spec.md), after the integration layer |
 | 📴 | **Offline** logbook access and dive logging ([#92](https://github.com/michidk/divetracx/issues/92)) | Not started |
 | 🖼️ | **Immich** photo integration, optional ([#94](https://github.com/michidk/divetracx/issues/94)) | Not designed |
 | ✍️ | **Native signature capture** for dive verification ([#95](https://github.com/michidk/divetracx/issues/95)) | Imported signatures work today |
@@ -18,8 +18,8 @@ here is shipped, and there are no dates. For what works today, see the
 ### 🔄 OpenDiving sync
 
 Keep a Divetracx logbook and an [OpenDiving](https://opendiving.app) account in
-step. It is a connector next to DiveMate, Garmin, and Subsurface, so it reuses
-the existing record links, checkpoints, schedule, and settings page.
+step. It is a connector next to DiveMate, Garmin, and Subsurface, built on
+the integration layer above once that exists.
 The [specification](specs/009-opendiving-sync/spec.md) has the details.
 
 - **One direction first.** One side is the source of truth and the other is a

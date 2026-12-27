@@ -537,7 +537,8 @@ not whether every acceptance scenario has been executed.
 | [Private AI access](specs/007-private-ai-access/spec.md) | Private MCP access, tool controls, and activity history |
 | [Read-only demo](specs/008-read-only-demo/spec.md) | Sample history, privacy exclusions, and mutation restrictions |
 
-One specification describes a planned feature instead of existing behavior:
+Two specifications describe planned features instead of existing behavior:
+the [integration layer](specs/010-integration-layer/spec.md) and, built on it,
 [OpenDiving synchronization](specs/009-opendiving-sync/spec.md).
 
 The [project constitution](.specify/memory/constitution.md) captures existing
