@@ -464,6 +464,35 @@ migrations.
 
 ## 📚 Documentation
 
+### As-built specifications
+
+The Spec Kit specifications below describe existing behavior at commit
+`8d1988b8ec5ae2b1af38093f8c364b26a6361abb`, reviewed on December 27, 2026.
+They are a retrospective baseline, not a new feature roadmap. The project
+direction above distinguishes development goals from current capabilities.
+Their quality checklists link the source and
+existing tests used as evidence; checked items assess specification quality,
+not whether every acceptance scenario has been executed.
+
+| Specification | Scope |
+| --- | --- |
+| [Dive logbook](specs/001-dive-logbook/spec.md) | Browsing, manual editing, profiles, merging, verification, and statistics |
+| [Import synchronization](specs/002-import-synchronization/spec.md) | DiveMate, Garmin, Subsurface, provenance, entity selection, and import history |
+| [Sites and map](specs/003-sites-and-map/spec.md) | Site records, visit summaries, coordinates, and map browsing |
+| [People and credentials](specs/004-people-and-credentials/spec.md) | Owner and buddy profiles, agencies, qualifications, and diver-card controls |
+| [Equipment and media](specs/005-equipment-and-media/spec.md) | Gear inventory, reusable sets, photographs, and portraits |
+| [Data portability](specs/006-data-portability/spec.md) | Five export formats and explicit DiveMate publication |
+| [Private AI access](specs/007-private-ai-access/spec.md) | Private MCP access, tool controls, and activity history |
+| [Read-only demo](specs/008-read-only-demo/spec.md) | Sample history, privacy exclusions, and mutation restrictions |
+
+The [project constitution](.specify/memory/constitution.md) captures existing
+engineering constraints. Select a feature explicitly with
+`SPECIFY_FEATURE_DIRECTORY=specs/<number>-<name>` when running Spec Kit scripts;
+the current-feature pointer is local to each checkout. No implementation plans
+or task lists are implied by these baseline specifications.
+
+### Existing guides
+
 | Guide | What is inside |
 | --- | --- |
 | [Development and testing](docs/development.md) | Workflow, tests, tooling, CLI import and export |
