@@ -9,10 +9,13 @@ import {
   importRuns,
   integrationState,
   integrations,
+  ownerEdits,
+  syncDecisions,
 } from '@/db/schema'
 import { mergeDivesInto } from '@/modules/dives/server/merge.server'
 import type { ExternalRecordInput, ImportingConnector } from '../types'
 import { MATCHED_LINK_ROLE } from '../types'
+import { deleteConnection, loadConnection, saveConnection } from './connections.server'
 import { performExport } from './export-service.server'
 import {
   expireTimedOutImportRuns,
@@ -20,6 +23,11 @@ import {
   performFullImport,
   performIncrementalImport,
 } from './import-service.server'
+import {
+  loadSyncDecisions,
+  recordOwnerEdits,
+  resolveSyncDecision,
+} from './owner-edits.server'
 
 const enabled = process.env.RUN_IMPORT_INTEGRATION_TESTS === 'true'
 const INTEGRATION_KEY = 'test-import'
@@ -356,6 +364,76 @@ describe.skipIf(!enabled)('generic import service database contract', () => {
       status: 'failed',
       error: 'synthetic export failure',
     })
+  })
+
+  test('keeps owner edits and lists a changed source value for a decision', async () => {
+    const db = getDb()
+    await db.delete(ownerEdits)
+    await db.delete(syncDecisions)
+    const sync = async (depth: number, notes: string) => {
+      batch = { records: [diveRecord('edited', depth, notes)], cursor: `edit-${depth}` }
+      await performIncrementalImport(connector, { trigger: 'manual' })
+      const [dive] = await db.select().from(dives).where(eq(dives.notes, notes))
+      const [mine] = await db.select().from(dives).where(eq(dives.notes, 'mine'))
+      return dive ?? mine
+    }
+    const imported = await sync(10, 'source 1')
+    if (!imported) throw new Error('The dive was not imported')
+    const diveId = imported.id
+    const read = async () =>
+      (await db.select().from(dives).where(eq(dives.id, diveId)))[0]
+
+    // Saving a form resubmits untouched values; only the real change counts.
+    const edit = { notes: 'mine', maximumDepthMeters: '10' }
+    await recordOwnerEdits(db, 'dive', diveId, edit)
+    await db.update(dives).set(edit).where(eq(dives.id, diveId))
+    expect(await db.select().from(ownerEdits)).toHaveLength(1)
+
+    // The source changes another value: it arrives, and the edit stays.
+    await sync(11, 'source 1')
+    expect(await read()).toMatchObject({ notes: 'mine', maximumDepthMeters: '11.00' })
+    expect(await loadSyncDecisions()).toHaveLength(0)
+
+    // The source changes the edited value: the edit stays and is listed once.
+    await sync(11, 'source 2')
+    await sync(12, 'source 2')
+    expect(await read()).toMatchObject({ notes: 'mine', maximumDepthMeters: '12.00' })
+    const [decision] = await loadSyncDecisions()
+    expect(await loadSyncDecisions()).toHaveLength(1)
+    expect(decision).toMatchObject({
+      field: 'notes',
+      ownerValue: 'mine',
+      sourceValue: 'source 2',
+      integrationName: 'Test import',
+    })
+
+    // Keeping mine is remembered: the same source value is not listed again.
+    if (!decision) throw new Error('No decision was listed')
+    await resolveSyncDecision(decision.id, 'mine')
+    await sync(13, 'source 2')
+    expect(await read()).toMatchObject({ notes: 'mine', maximumDepthMeters: '13.00' })
+    expect(await loadSyncDecisions()).toHaveLength(0)
+
+    // Taking the source value ends the protection.
+    await sync(13, 'source 3')
+    const [next] = await loadSyncDecisions()
+    if (!next) throw new Error('No decision was listed')
+    await resolveSyncDecision(next.id, 'source')
+    expect((await read())?.notes).toBe('source 3')
+    expect(await db.select().from(ownerEdits)).toHaveLength(0)
+    await sync(13, 'source 4')
+    expect((await read())?.notes).toBe('source 4')
+  })
+
+  test('stores one connection per integration', async () => {
+    await saveConnection(INTEGRATION_KEY, { token: 'first' }, { account: 'diver' })
+    await saveConnection(INTEGRATION_KEY, { token: 'second' })
+    expect(await loadConnection(INTEGRATION_KEY)).toMatchObject({
+      secret: { token: 'second' },
+      settings: {},
+    })
+    await deleteConnection(INTEGRATION_KEY)
+    expect(await loadConnection(INTEGRATION_KEY)).toBeNull()
   })
 
   test('keeps a merged dive syncing without undoing the merge', async () => {

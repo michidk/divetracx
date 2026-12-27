@@ -27,12 +27,16 @@ import {
   disconnectGarmin,
   probeGarminDive,
 } from '@/modules/garmin/server/account'
-import type { getIntegrationStatus } from '@/modules/integrations/server/operations'
+import type {
+  getIntegrationStatus,
+  getSyncDecisions,
+} from '@/modules/integrations/server/operations'
 import {
   runFullImport,
   runIncrementalImport,
 } from '@/modules/integrations/server/operations'
 import { EntitySelection } from './entity-selection'
+import { SyncDecisions } from './sync-decisions'
 
 type Integrations = Awaited<ReturnType<typeof getIntegrationStatus>>
 type Integration = Integrations[number]
@@ -406,9 +410,11 @@ function capabilitySummary(integration: Integration) {
 export function SyncPage({
   integrations,
   garminAccount,
+  decisions,
 }: {
   integrations: Integrations
   garminAccount: GarminAccount
+  decisions: Awaited<ReturnType<typeof getSyncDecisions>>
 }) {
   const router = useRouter()
   const [running, setRunning] = useState<string | null>(null)
@@ -542,6 +548,8 @@ export function SyncPage({
           </div>
         </div>
       </div>
+
+      <SyncDecisions decisions={decisions} />
 
       <section className="grid gap-5 lg:grid-cols-2" aria-label="Available integrations">
         {integrations.map((integration) => {

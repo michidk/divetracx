@@ -12,6 +12,7 @@ import {
   externalRecordLinks,
   externalRecords,
   integrations,
+  ownerEdits,
   tanks,
 } from '@/db/schema'
 import type { DiveEntryInput } from './mutations'
@@ -320,6 +321,19 @@ describe.skipIf(!enabled)('manual dive mutations database contract', () => {
       canonicalEntityId: diveId,
       role: 'produced',
     })
+
+    // Saving the form untouched is not an edit; changing one value is one edit.
+    const filled = baseInput({ maximumDepthMeters: '18', notes: 'as imported' })
+    await saveDiveEntry({ ...filled, diveId })
+    await db.delete(ownerEdits).where(eq(ownerEdits.entityId, diveId))
+    await saveDiveEntry({ ...filled, diveId })
+    expect(
+      await db.select().from(ownerEdits).where(eq(ownerEdits.entityId, diveId)),
+    ).toHaveLength(0)
+    await saveDiveEntry({ ...baseInput({ ...filled.dive, notes: 'corrected' }), diveId })
+    expect(
+      await db.select().from(ownerEdits).where(eq(ownerEdits.entityId, diveId)),
+    ).toMatchObject([{ entityType: 'dive', field: 'notes', sourceValue: 'as imported' }])
 
     await deleteDiveEntry(diveId)
 

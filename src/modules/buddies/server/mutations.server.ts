@@ -5,6 +5,7 @@ import { getDb } from '@/db'
 import { buddies, externalRecordLinks } from '@/db/schema'
 import type { EntityWrite } from '@/modules/data/field-contract'
 import { validateEntityInput } from '@/modules/data/field-contract'
+import { recordOwnerEdits } from '@/modules/integrations/server/owner-edits.server'
 import { type BuddyInput, buddyContract } from '../entity-contract'
 
 export async function saveBuddy(id: 'new' | string, input: EntityWrite<BuddyInput>) {
@@ -12,6 +13,7 @@ export async function saveBuddy(id: 'new' | string, input: EntityWrite<BuddyInpu
     mode: id === 'new' ? 'create' : 'update',
   })
   const values = { ...fields, updatedAt: new Date() }
+  if (id !== 'new') await recordOwnerEdits(getDb(), 'buddy', id, values)
   const [row] =
     id === 'new'
       ? await getDb()

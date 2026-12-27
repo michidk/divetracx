@@ -5,6 +5,7 @@ import { getDb } from '@/db'
 import { diveSites, externalRecordLinks } from '@/db/schema'
 import type { EntityWrite } from '@/modules/data/field-contract'
 import { validateEntityInput } from '@/modules/data/field-contract'
+import { recordOwnerEdits } from '@/modules/integrations/server/owner-edits.server'
 import { type SiteInput, siteContract } from '../entity-contract'
 
 export async function saveSite(id: 'new' | string, input: EntityWrite<SiteInput>) {
@@ -12,6 +13,7 @@ export async function saveSite(id: 'new' | string, input: EntityWrite<SiteInput>
     mode: id === 'new' ? 'create' : 'update',
   })
   const values = { ...fields, updatedAt: new Date() }
+  if (id !== 'new') await recordOwnerEdits(getDb(), 'dive_site', id, values)
   const [row] =
     id === 'new'
       ? // Runtime validation above guarantees every required field is present

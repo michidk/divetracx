@@ -25,6 +25,7 @@ import {
   observeExternalRecords,
   replaceImportedCanonicalDataset,
 } from './import-repository.server'
+import { settleOwnerEdits, snapshotOwnerEdits } from './owner-edits.server'
 
 const IMPORT_LOCK_KEY = 'divetracx:import'
 
@@ -206,6 +207,7 @@ async function performLockedImport<TData>(
           signal,
         )
       }
+      const ownerEdits = await snapshotOwnerEdits(transaction)
       const observed = await observeExternalRecords(
         transaction,
         connector.descriptor.key,
@@ -298,6 +300,11 @@ async function performLockedImport<TData>(
       // its scalars from one segment. Its profile still spans them all, so put
       // the derived values back in step before the transaction closes.
       await restoreMergedDiveProfiles(transaction)
+      const ownerValues = await settleOwnerEdits(
+        transaction,
+        ownerEdits,
+        connector.descriptor.key,
+      )
       await markExternalRecordsProcessed(transaction, observed, signal)
 
       const created = observed.filter((record) => record.change === 'created').length
@@ -310,6 +317,12 @@ async function performLockedImport<TData>(
           ? {
               disabledEntities: [...disabledEntities],
               recordsSkippedByEntity,
+            }
+          : {}),
+        ...(ownerValues.kept > 0
+          ? {
+              ownerValuesKept: ownerValues.kept,
+              decisionsListed: ownerValues.listed,
             }
           : {}),
         canonical: {

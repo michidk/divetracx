@@ -10,6 +10,7 @@ import {
   externalRecordLinks,
   tanks,
 } from '@/db/schema'
+import { recordOwnerEdits } from '@/modules/integrations/server/owner-edits.server'
 import type { DiveEntryInput } from './mutations'
 
 function text(value: string) {
@@ -180,6 +181,12 @@ export async function saveDiveEntry(input: DiveEntryInput) {
       if (!row) throw new Error('The dive could not be created')
       diveRowId = row.id
     } else {
+      await recordOwnerEdits(transaction, 'dive', input.diveId, {
+        ...fields,
+        shopId,
+        boatId,
+        diveTypeId,
+      })
       const [row] = await transaction
         .update(dives)
         .set({ ...fields, shopId, boatId, diveTypeId })

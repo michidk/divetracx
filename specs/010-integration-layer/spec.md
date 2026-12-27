@@ -2,7 +2,7 @@
 
 **Feature Branch**: None yet; specification only.
 **Created**: 2026-12-27
-**Status**: Draft; planned feature, not implemented.
+**Status**: Implemented with the gaps listed under [Implementation status](#implementation-status).
 **Input**: Build a shared synchronization layer and one import/export model, and move DiveMate, Garmin, Subsurface, and the file exporters onto it before adding further integrations.
 **Related**: [Issue #93](https://github.com/michidk/divetracx/issues/93), [Import Synchronization](../002-import-synchronization/spec.md), [Data Portability](../006-data-portability/spec.md), [OpenDiving Synchronization](../009-opendiving-sync/spec.md), which depends on this.
 
@@ -154,3 +154,27 @@ As a contributor, I add an integration by describing what it can do and how its 
 - The existing single-owner deployment, private-data rules, and server-only credential handling continue to apply.
 - This specification changes two rules of the [import baseline](../002-import-synchronization/spec.md): full re-import becomes scoped to one integration, and owner edits to source-produced values are preserved. Everything else in that baseline stays.
 - Direct downloads from dive computers and offline synchronization are not designed here.
+
+## Implementation status
+
+Built: scoped re-import, the shared ability model with file exporters as
+integrations, one run history for both directions, the shared connection
+store with Garmin moved onto it, protection of owner-edited values with a
+decision list, and the contributor checklist.
+
+Gaps against this specification:
+
+- **User Story 5, scenario 4 and FR-011/FR-014 (uncertain matches):** no
+  integration reports an uncertain match yet, so the decision list only holds
+  differing values.
+- **FR-013:** protection covers the values of dives, sites, buddies,
+  equipment, certifications, and the diver profile. A dive's tanks, buddies,
+  gear links, and profile samples are not protected.
+- **Edge case, decisions surviving a scoped re-import:** a full import deletes
+  and recreates the records that source produced, so edits and decisions on
+  them are dropped.
+- **FR-006:** the store is shared, but connecting and disconnecting still use
+  each integration's own screen; only Garmin has one.
+- **FR-005 and User Story 6, scenario 3:** the model does not yet have a role
+  for integrations whose records are not dives; that is left to the Immich
+  design.

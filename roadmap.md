@@ -8,7 +8,7 @@ here is shipped, and there are no dates. For what works today, see the
 
 | | What | Status |
 | --- | --- | --- |
-| 🧩 | **Integration architecture** for many integrations, one import/export model, and a shared sync layer; existing integrations move onto it ([#93](https://github.com/michidk/divetracx/issues/93)) | [Specified](specs/010-integration-layer/spec.md), not started |
+| 🧩 | **Integration architecture** for many integrations, one import/export model, and a shared sync layer; existing integrations move onto it ([#93](https://github.com/michidk/divetracx/issues/93)) | [Built](specs/010-integration-layer/spec.md#implementation-status), with gaps listed there |
 | 🔄 | **OpenDiving sync** as a built-in connector, not a separate service ([#97](https://github.com/michidk/divetracx/issues/97)) | [Specified](specs/009-opendiving-sync/spec.md), after the integration layer |
 | 📴 | **Offline** logbook access and dive logging ([#92](https://github.com/michidk/divetracx/issues/92)) | Not started |
 | 🖼️ | **Immich** photo integration, optional ([#94](https://github.com/michidk/divetracx/issues/94)) | Not designed |
@@ -39,8 +39,9 @@ Divetracx.
 
 ## 💡 Ideas, not decided
 
-1. 🔄 **Sync you can trust:** preview changed fields, keep provenance, resolve
-   conflicts with manual edits, and make the scope of a full import obvious.
+1. 🔄 **Sync you can trust:** preview changed fields before an import applies
+   them, and protect a dive's tanks, buddies, gear, and profile the way its
+   own values are protected.
 2. 💾 **Backup and restore:** a tested recovery path for database, media,
    source links, and original recordings.
 3. 🛠️ **Equipment service:** service history and usage-based reminders.

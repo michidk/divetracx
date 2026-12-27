@@ -111,12 +111,16 @@ replacement; an integration only describes itself and maps its data.
 5. Cover the mapping with unit tests and add the integration to
    `test:integration:imports` when it writes to the database.
 
-Not built yet, see
-[the specification](../specs/010-integration-layer/spec.md): one way to store
-connections and secrets, preserving owner edits across imports, and the list
-of items waiting for the owner's decision. Until then an integration that
-needs credentials stores them the way Garmin does, in its own server-only
-table.
+6. Keep credentials in the shared connection store
+   (`connections.server.ts`): `saveConnection`, `loadConnection`,
+   `deleteConnection`. Secrets stay server-side; put only displayable details
+   in `settings`.
+
+Owner edits need nothing from an integration. The owner's save paths call
+`recordOwnerEdits`, and the import service puts an edited value back after
+`applyImport` and lists a changed source value for a decision. When adding a
+new owner-editable record type, add its table to `EDITABLE` in
+`owner-edits.server.ts` and call `recordOwnerEdits` before its update.
 
 ## Project conventions
 

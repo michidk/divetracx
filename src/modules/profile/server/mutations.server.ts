@@ -5,6 +5,7 @@ import { getDb } from '@/db'
 import { divers } from '@/db/schema'
 import type { EntityWrite } from '@/modules/data/field-contract'
 import { validateEntityInput } from '@/modules/data/field-contract'
+import { recordOwnerEdits } from '@/modules/integrations/server/owner-edits.server'
 import { type DiverInput, diverContract } from '../entity-contract'
 
 export async function saveDiver(id: 'new' | string, input: EntityWrite<DiverInput>) {
@@ -12,6 +13,7 @@ export async function saveDiver(id: 'new' | string, input: EntityWrite<DiverInpu
     mode: id === 'new' ? 'create' : 'update',
   })
   const values = { ...fields, updatedAt: new Date() }
+  if (id !== 'new') await recordOwnerEdits(getDb(), 'diver', id, values)
   const [row] =
     id === 'new'
       ? await getDb().insert(divers).values(values).returning({ id: divers.id })

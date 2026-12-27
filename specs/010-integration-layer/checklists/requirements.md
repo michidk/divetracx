@@ -26,11 +26,11 @@
 
 - [x] Functional requirements are covered by the stories, edge cases, and outcomes.
 - [x] User scenarios cover the primary flows within this feature boundary.
-- [ ] The owner has confirmed that preserving owner edits (User Story 5) belongs in this feature and not in a later one.
-- [ ] The owner has confirmed that decisions are made per value for imports.
+- [x] The owner has confirmed that preserving owner edits (User Story 5) belongs in this feature and not in a later one.
+- [x] The owner has confirmed that decisions are made per value for imports.
 
 ## Notes
 
-- This is a planned feature. Nothing in the specification is implemented.
+- Implemented in part; the specification lists the gaps under "Implementation status".
 - Checked boxes mean specification-quality review, not passing tests.
 - The design itself (contracts, storage, migration steps) belongs in the implementation plan, not here.

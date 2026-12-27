@@ -621,17 +621,60 @@ export const integrationState = pgTable('integration_state', {
 })
 
 /**
- * The Garmin Connect client requires two opaque OAuth token payloads. They stay
- * in the application database, which is server-only, so imports work from the
- * web process, the CLI, and scheduled jobs without a second service or volume.
+ * One saved connection per integration that needs an account. It stays in the
+ * application database, which is server-only, so imports work from the web
+ * process, the CLI, and scheduled jobs without a second service or volume.
  */
-export const garminAccounts = pgTable('garmin_accounts', {
-  id: text('id').primaryKey().default('instance'),
-  oauth1Token: jsonb('oauth1_token').$type<Record<string, unknown>>(),
-  oauth2Token: jsonb('oauth2_token').$type<Record<string, unknown>>(),
-  tokensSavedAt: timestamp('tokens_saved_at', { withTimezone: true }),
+export const integrationConnections = pgTable('integration_connections', {
+  integrationKey: text('integration_key').primaryKey(),
+  /** Details that may be shown to the owner, such as an address or account name. */
+  settings: jsonb('settings').$type<Record<string, unknown>>().notNull().default({}),
+  /** Credentials. Never sent to the browser, logged, or exported. */
+  secret: jsonb('secret').$type<Record<string, unknown>>().notNull(),
+  connectedAt: timestamp('connected_at', { withTimezone: true }).notNull().defaultNow(),
   ...auditColumns,
 })
+
+/**
+ * A value the owner changed on a record an integration also writes. Imports
+ * leave such a value alone. `sourceValue` is what the source last said, so a
+ * later import can tell a source change from a plain rewrite.
+ */
+export const ownerEdits = pgTable(
+  'owner_edits',
+  {
+    entityType: text('entity_type').notNull(),
+    entityId: uuid('entity_id').notNull(),
+    field: text('field').notNull(),
+    sourceValue: jsonb('source_value'),
+    editedAt: timestamp('edited_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.entityType, table.entityId, table.field] })],
+)
+
+/**
+ * A source value that differs from the owner's edit and waits for the owner's
+ * choice. Deciding removes the row.
+ */
+export const syncDecisions = pgTable(
+  'sync_decisions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    integrationKey: text('integration_key').notNull(),
+    entityType: text('entity_type').notNull(),
+    entityId: uuid('entity_id').notNull(),
+    field: text('field').notNull(),
+    sourceValue: jsonb('source_value'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('sync_decisions_value_index').on(
+      table.entityType,
+      table.entityId,
+      table.field,
+    ),
+  ],
+)
 
 export const externalRecords = pgTable(
   'external_records',

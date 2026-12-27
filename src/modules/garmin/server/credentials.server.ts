@@ -1,10 +1,12 @@
 import '@tanstack/react-start/server-only'
 
-import { eq } from 'drizzle-orm'
-import { getDb } from '@/db'
-import { garminAccounts } from '@/db/schema'
+import {
+  deleteConnection,
+  loadConnection,
+  saveConnection,
+} from '@/modules/integrations/server/connections.server'
 
-const ACCOUNT_ID = 'instance'
+const INTEGRATION_KEY = 'garmin'
 
 export interface GarminTokens {
   oauth1: Record<string, unknown>
@@ -18,54 +20,24 @@ function record(value: unknown): Record<string, unknown> | null {
 }
 
 export async function loadGarminTokens(): Promise<GarminTokens | null> {
-  const [account] = await getDb()
-    .select({
-      oauth1: garminAccounts.oauth1Token,
-      oauth2: garminAccounts.oauth2Token,
-    })
-    .from(garminAccounts)
-    .where(eq(garminAccounts.id, ACCOUNT_ID))
-    .limit(1)
-  const oauth1 = record(account?.oauth1)
-  const oauth2 = record(account?.oauth2)
+  const connection = await loadConnection(INTEGRATION_KEY)
+  const oauth1 = record(connection?.secret.oauth1)
+  const oauth2 = record(connection?.secret.oauth2)
   return oauth1 && oauth2 ? { oauth1, oauth2 } : null
 }
 
 export async function loadGarminTokenStatus() {
-  const [account] = await getDb()
-    .select({ tokensSavedAt: garminAccounts.tokensSavedAt })
-    .from(garminAccounts)
-    .where(eq(garminAccounts.id, ACCOUNT_ID))
-    .limit(1)
+  const connection = await loadConnection(INTEGRATION_KEY)
   return {
-    connected: Boolean(account?.tokensSavedAt),
-    tokensSavedAt: account?.tokensSavedAt ?? null,
+    connected: Boolean(connection),
+    tokensSavedAt: connection?.connectedAt ?? null,
   }
 }
 
 export async function saveGarminTokens(tokens: GarminTokens) {
-  const now = new Date()
-  await getDb()
-    .insert(garminAccounts)
-    .values({
-      id: ACCOUNT_ID,
-      oauth1Token: tokens.oauth1,
-      oauth2Token: tokens.oauth2,
-      tokensSavedAt: now,
-      createdAt: now,
-      updatedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: garminAccounts.id,
-      set: {
-        oauth1Token: tokens.oauth1,
-        oauth2Token: tokens.oauth2,
-        tokensSavedAt: now,
-        updatedAt: now,
-      },
-    })
+  await saveConnection(INTEGRATION_KEY, { oauth1: tokens.oauth1, oauth2: tokens.oauth2 })
 }
 
 export async function clearGarminTokens() {
-  await getDb().delete(garminAccounts).where(eq(garminAccounts.id, ACCOUNT_ID))
+  await deleteConnection(INTEGRATION_KEY)
 }

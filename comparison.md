@@ -42,13 +42,13 @@ code · 🚫 out of scope on purpose
 | Garmin | ✅ Connect login with MFA, FIT downloads, gear and certification sync, scheduled runs | 🟡 FIT files by upload or API; no account connector |
 | File imports | 🟡 Subsurface `.ssrf` and `.xml` | ✅ DiveJSON, UDDF, Subsurface, FIT, Suunto app JSON, Suunto DM5 XML, Shearwater database and XML; mixed batches and ZIPs |
 | Import flow | 🟡 Settings and CLI, checkpoints, unchanged-record detection, provenance, scheduled sync. No preview | ✅ Per-dive review of additions and changes, transactional apply, history. API clients can skip the review |
-| Re-imports and manual edits | 🟡 Incremental runs never delete. A full import replaces all source-produced records, and changed source fields can overwrite manual edits | ✅ Matches existing records; changes are reviewed first unless the caller skips the review |
+| Re-imports and manual edits | 🟡 Incremental runs never delete. A full import replaces only what that source produced. Edited values are kept and a changed source value is listed for a decision; tanks, buddies, gear, and profile are not protected. No preview | ✅ Matches existing records; changes are reviewed first unless the caller skips the review |
 | Exports | ✅ DiveMate `.ddb`, Subsurface `.ssrf`, UDDF 3.2.3, CSV, Divetracx JSON | ✅ DiveJSON, UDDF, CSV |
 | Backup and restore | ❌ The JSON export is not a full backup and cannot be re-imported | ✅ Re-importable archive with logbook data, drafts, original computer files, and images |
 | API | 🟡 Export and import endpoints only; no documented API | ✅ REST with OpenAPI and account-scoped keys |
 | MCP | 🟡 Private and stateless, per-tool switches, activity history. No OAuth: every client on the private endpoint can use every enabled tool | ✅ Opt-in, OAuth consent, per-connection permissions |
 | Divetracx ↔ OpenDiving sync | 🚧 Planned as a built-in connector, see the [roadmap](roadmap.md#-opendiving-sync) | ❌ |
-| Integration architecture | 🟡 One import connector contract, static registry, shared import service. Wider design is open | 🟡 Clients use the API; file readers live in the DiveJSON package |
+| Integration architecture | 🟡 One model for imports and exports, static registry, shared run history and connection store. No plugin SDK | 🟡 Clients use the API; file readers live in the DiveJSON package |
 
 ## 📒 Logging a dive
 

@@ -11,6 +11,7 @@ import {
 } from '@/db/schema'
 import type { EntityWrite } from '@/modules/data/field-contract'
 import { validateEntityInput } from '@/modules/data/field-contract'
+import { recordOwnerEdits } from '@/modules/integrations/server/owner-edits.server'
 import { primaryDiverId } from '@/modules/profile/server/diver-identity.server'
 import { type EquipmentInput, equipmentContract } from '../entity-contract'
 
@@ -22,6 +23,7 @@ export async function saveEquipment(
     mode: id === 'new' ? 'create' : 'update',
   })
   const values = { ...fields, updatedAt: new Date() }
+  if (id !== 'new') await recordOwnerEdits(getDb(), 'equipment', id, values)
   const [row] =
     id === 'new'
       ? await getDb()

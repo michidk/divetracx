@@ -143,8 +143,10 @@ not shipped advantages.
   instead of an empty profile chart.
 - 🧩 **One canonical record.** Different source schemas map into one durable
   model with full provenance. Vendor IDs and raw payloads stay in a separate
-  integration layer. Populated manual or merely matched records survive
-  enrichment, but changed source-produced fields can overwrite manual edits.
+  integration layer. A value you edit on an imported record is kept by later
+  imports; when the source changes that same value, both are listed under
+  **Settings → Integrations** for you to choose. This covers a record's own
+  values, not a dive's tanks, buddies, gear, or profile.
 - 📈 **Complete dive detail.** Profiles, tanks, gases, pressure, temperature,
   decompression ceiling, ppO₂, notes, ratings, and media in one place.
 - ✍️ **Keep dive signatures.** Signature images imported from DiveMate appear
@@ -192,7 +194,7 @@ new, changed, unchanged, and failed source records, and lists exports as well.
   surviving dive still uses.
 - An **incremental import** is safe to run as often as you like. It compares
   stable source identities and content hashes, applies only new or changed
-  records, and never deletes anything.
+  records, never deletes anything, and leaves values you edited as they are.
 
 Each integration card has a **What to sync** list where you can switch off the
 kinds of data you don't want brought across — say, certifications from DiveMate

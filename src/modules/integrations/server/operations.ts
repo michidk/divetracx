@@ -6,6 +6,7 @@ import {
   runIntegrationImportForUi,
   saveIntegrationEntitySelection,
 } from './operations.server'
+import { loadSyncDecisions, resolveSyncDecision } from './owner-edits.server'
 
 const integrationKey = z.enum(['divemate', 'garmin', 'subsurface'])
 
@@ -38,3 +39,11 @@ export const runFullImport = createServerFn({ method: 'POST' })
     }),
   )
   .handler(({ data }) => runIntegrationImportForUi(data.integrationKey, 'full'))
+
+export const getSyncDecisions = createServerFn({ method: 'GET' }).handler(
+  loadSyncDecisions,
+)
+
+export const decideSyncDecision = createServerFn({ method: 'POST' })
+  .validator(z.object({ id: z.string().uuid(), keep: z.enum(['mine', 'source']) }))
+  .handler(({ data }) => resolveSyncDecision(data.id, data.keep))
