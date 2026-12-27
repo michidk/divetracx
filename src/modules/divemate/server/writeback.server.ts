@@ -37,10 +37,7 @@ export interface DiveMateExportFile {
 }
 
 export type DiveMateWriteBackStage =
-  | 'reading-drive'
-  | 'reading-divetracx'
-  | 'updating-database'
-  | 'uploading-drive'
+  'reading-drive' | 'reading-divetracx' | 'updating-database' | 'uploading-drive'
 
 export interface DiveMateWriteBackStatus {
   id: string

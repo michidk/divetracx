@@ -16,7 +16,7 @@ run_helm() {
   docker run --rm \
     --volume "$PWD:/work" \
     --workdir /work \
-    alpine/helm:3.18.4 "$@"
+    alpine/helm:4.3.3@sha256:7a67b35df96f2ebc295072d4748a82853224c8ea70eed5aaddc107482d0589ba "$@"
 }
 
 external_values=(

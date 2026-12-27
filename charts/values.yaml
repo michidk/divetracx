@@ -171,7 +171,7 @@ postgresql:
   enabled: false
   image:
     repository: postgres
-    tag: "19.0-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f"
+    tag: "19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8"
     pullPolicy: IfNotPresent
   service:
     port: 5432
@@ -199,8 +199,8 @@ hodor:
   existingSecretSecretKey: "secret"
   image:
     repository: ghcr.io/michidk/hodor
-    tag: "@sha256:133a617076bea11ea1b7e41a93145bfd2867516f4b865e37fa3bf41638a65cf7"
-    digest: "sha256:7cdb5de7ee2c776ee6c2ae049e1b2050caa60288d7b3148e26117a5d6bba18b2"
+    tag: "@sha256:f630162a43b6835fb1d2b6ed6776fcca285cdb1d2c2145ccca5877a5a7ad2df7"
+    digest: "sha256:f630162a43b6835fb1d2b6ed6776fcca285cdb1d2c2145ccca5877a5a7ad2df7"
     pullPolicy: IfNotPresent
   title: "Divetracx Login"
   sessionTtl: "86400"
