@@ -570,7 +570,12 @@ export const importRunStatus = pgEnum('import_run_status', [
   'failed',
 ])
 
-export const importRunDirection = pgEnum('import_run_direction', ['import', 'export'])
+export const importRunDirection = pgEnum('import_run_direction', [
+  'import',
+  'export',
+  /** A two-way run that both reads and writes the connected account. */
+  'sync',
+])
 
 export const importRunTrigger = pgEnum('import_run_trigger', [
   'manual',
@@ -673,6 +678,95 @@ export const syncDecisions = pgTable(
       table.entityId,
       table.field,
     ),
+  ],
+)
+
+/**
+ * One local record paired with its counterpart in a two-way integration, with
+ * the hash of each side's shared view as it was after the last run. A side
+ * whose current hash differs has changed since.
+ */
+export const syncLinks = pgTable(
+  'sync_links',
+  {
+    integrationKey: text('integration_key')
+      .notNull()
+      .references(() => integrations.key, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    localId: uuid('local_id').notNull(),
+    remoteId: text('remote_id').notNull(),
+    localHash: text('local_hash').notNull(),
+    remoteHash: text('remote_hash').notNull(),
+    syncedAt: timestamp('synced_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.integrationKey, table.kind, table.localId] }),
+    uniqueIndex('sync_links_remote_unique').on(
+      table.integrationKey,
+      table.kind,
+      table.remoteId,
+    ),
+  ],
+)
+
+export const syncReviewReason = pgEnum('sync_review_reason', [
+  'conflict',
+  'missing_local',
+  'missing_remote',
+  'uncertain_pair',
+])
+
+/**
+ * A record a two-way run left alone until the owner decides. Both versions
+ * are stored as shared views so the owner can compare them.
+ */
+export const syncReviewItems = pgTable(
+  'sync_review_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    integrationKey: text('integration_key')
+      .notNull()
+      .references(() => integrations.key, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    reason: syncReviewReason('reason').notNull(),
+    localId: uuid('local_id'),
+    remoteId: text('remote_id'),
+    /** Remote records an uncertain local record may pair with. */
+    candidateRemoteIds: jsonb('candidate_remote_ids').$type<string[]>(),
+    localVersion: jsonb('local_version').$type<Record<string, unknown>>(),
+    remoteVersion: jsonb('remote_version').$type<Record<string, unknown>>(),
+    /** Hashes when listed: a decision applies only while a side stays as shown. */
+    localHash: text('local_hash'),
+    remoteHash: text('remote_hash'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('sync_review_items_integration_index').on(table.integrationKey, table.kind),
+  ],
+)
+
+export const syncRecordRule = pgEnum('sync_record_rule', ['ignore', 'new'])
+
+/**
+ * The owner's standing decision about one record: `ignore` keeps it out of
+ * synchronization, `new` stops it from being paired automatically.
+ */
+export const syncRecordRules = pgTable(
+  'sync_record_rules',
+  {
+    integrationKey: text('integration_key')
+      .notNull()
+      .references(() => integrations.key, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    side: text('side').$type<'local' | 'remote'>().notNull(),
+    recordId: text('record_id').notNull(),
+    rule: syncRecordRule('rule').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.integrationKey, table.kind, table.side, table.recordId],
+    }),
   ],
 )
 

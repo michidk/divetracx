@@ -15,6 +15,13 @@ function stableValue(value: unknown): unknown {
   return value
 }
 
+/** Hash of any JSON value, independent of key order. */
+export function hashValue(value: unknown) {
+  return createHash('sha256')
+    .update(JSON.stringify(stableValue(value)))
+    .digest('hex')
+}
+
 export function hashExternalRecord(record: ExternalRecordInput) {
   const normalized = stableValue({
     rawPayload: record.rawPayload,

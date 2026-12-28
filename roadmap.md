@@ -9,7 +9,7 @@ here is shipped, and there are no dates. For what works today, see the
 | | What | Status |
 | --- | --- | --- |
 | 🧩 | **Integration architecture** for many integrations, one import/export model, and a shared sync layer; existing integrations move onto it ([#93](https://github.com/michidk/divetracx/issues/93)) | [Built](specs/010-integration-layer/spec.md#implementation-status), with gaps listed there |
-| 🔄 | **OpenDiving sync** as a built-in connector, not a separate service ([#97](https://github.com/michidk/divetracx/issues/97)) | [Specified](specs/009-opendiving-sync/spec.md): two-way, all shared records |
+| 🔄 | **OpenDiving sync** as a built-in connector, not a separate service ([#97](https://github.com/michidk/divetracx/issues/97)) | [Built](specs/009-opendiving-sync/spec.md#implementation-status), with gaps listed there |
 | 📴 | **Offline** logbook access and dive logging ([#92](https://github.com/michidk/divetracx/issues/92)) | Not started |
 | 🖼️ | **Immich** photo integration, optional ([#94](https://github.com/michidk/divetracx/issues/94)) | Not designed |
 | ✍️ | **Native signature capture** for dive verification ([#95](https://github.com/michidk/divetracx/issues/95)) | Imported signatures work today |
@@ -25,14 +25,16 @@ built on the integration layer above. The
 - **Everything both sides store:** dives with profile, cylinders, buddies, and
   equipment used, plus dive sites, buddies, certifications with card images,
   equipment, and equipment sets.
-- **Two-way is the goal, without automatic merging.** A record changed on both
-  sides since the last sync is skipped and listed for the owner, who picks
-  the version to keep. The two single directions are built first and stay
-  selectable; Divetracx to OpenDiving is the default.
+- **Two-way without automatic merging.** A record changed on both sides since
+  the last sync is skipped and listed for the owner, who picks the version to
+  keep. The two single directions stay selectable; Divetracx to OpenDiving is
+  the default.
 - **Directly through the OpenDiving REST API** with an account API key. It
   has read, create, and update endpoints with stable IDs for each of these
   record kinds, which the connector stores to update the same record later.
-- **DiveJSON file import and export** as the offline, no-account fallback.
+- **Still open:** DiveJSON file import and export as the offline, no-account
+  fallback, and sending Divetracx profiles to OpenDiving, which accepts them
+  only as files.
 
 Records only one side has stay there: trips, courses, tags, species, and gear
 service history in OpenDiving; photos and signatures in Divetracx.

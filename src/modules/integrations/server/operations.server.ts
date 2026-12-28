@@ -26,6 +26,8 @@ const CONFIGURATION_HINTS: Record<string, string> = {
   divemate: 'Configure the Google Drive backup folder and server-side service account.',
   garmin:
     'Connect the Garmin Connect account below. Tokens stay in Divetracx’s server-only database.',
+  opendiving:
+    'Keep this logbook and an OpenDiving account in step. Create an API key with write access in OpenDiving under Settings → API keys and connect it below. The key stays in Divetracx’s server-only database.',
   subsurface:
     'Upload a logbook saved by Subsurface (.ssrf or .xml). Dives are matched by their start time, so re-uploading a newer export updates them in place.',
   json: 'Every table as versioned JSON. Export only; it cannot be imported back yet.',
@@ -152,6 +154,15 @@ export async function loadImportLogs() {
     .innerJoin(integrations, eq(importRuns.integrationKey, integrations.key))
     .orderBy(desc(importRuns.startedAt))
     .limit(50)
+}
+
+/** Runs a two-way integration, for the CLI and scheduled jobs. */
+export async function runIntegrationSync(integrationKey: string, trigger: ImportTrigger) {
+  const connector = getIntegrationConnector(integrationKey)
+  if (!connector.descriptor.capabilities.sync || !connector.synchronize) {
+    throw new Error(`${connector.descriptor.displayName} does not synchronize`)
+  }
+  return connector.synchronize(trigger)
 }
 
 export function runIntegrationImport(

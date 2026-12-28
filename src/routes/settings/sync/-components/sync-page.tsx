@@ -27,6 +27,7 @@ import {
   disconnectGarmin,
   probeGarminDive,
 } from '@/modules/garmin/server/account'
+import { runLabel } from '@/modules/integrations/run-label'
 import type {
   getIntegrationStatus,
   getSyncDecisions,
@@ -35,12 +36,21 @@ import {
   runFullImport,
   runIncrementalImport,
 } from '@/modules/integrations/server/operations'
+import type {
+  getOpenDivingReview,
+  getOpenDivingStatus,
+} from '@/modules/opendiving/server/account'
 import { EntitySelection } from './entity-selection'
+import { OpenDivingSection } from './opendiving-section'
 import { SyncDecisions } from './sync-decisions'
 
 type Integrations = Awaited<ReturnType<typeof getIntegrationStatus>>
 type Integration = Integrations[number]
 type IntegrationKey = 'divemate' | 'garmin' | 'subsurface'
+type OpenDiving = {
+  status: Awaited<ReturnType<typeof getOpenDivingStatus>>
+  review: Awaited<ReturnType<typeof getOpenDivingReview>>
+}
 type GarminAccount = Awaited<ReturnType<typeof getGarminAccountStatus>>
 type GarminDiveProbe = Awaited<ReturnType<typeof probeGarminDive>>
 type ImportSummary = Awaited<ReturnType<typeof runIncrementalImport>>
@@ -402,6 +412,7 @@ function capabilitySummary(integration: Integration) {
     capabilities.fullImport ? 'full import' : null,
     capabilities.fileExport ? 'export to a file' : null,
     capabilities.accountExport ? 'send to an account' : null,
+    capabilities.sync ? 'two-way sync' : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -411,9 +422,11 @@ export function SyncPage({
   integrations,
   garminAccount,
   decisions,
+  openDiving,
 }: {
   integrations: Integrations
   garminAccount: GarminAccount
+  openDiving: OpenDiving
   decisions: Awaited<ReturnType<typeof getSyncDecisions>>
 }) {
   const router = useRouter()
@@ -525,7 +538,8 @@ export function SyncPage({
         <p className="mt-3 max-w-3xl leading-7 text-muted-foreground">
           Everything that brings records into your Divetracx logbook or sends them out.
           Incremental imports are one-way and idempotent; exports are separate, explicit
-          manual actions.
+          manual actions. OpenDiving keeps both logbooks in step in the direction you
+          choose.
         </p>
         <Link
           to="/settings/sync/logs"
@@ -673,9 +687,16 @@ export function SyncPage({
               ) : null}
               {messages[key] ? <p className="mt-4 text-sm">{messages[key]}</p> : null}
               {key === 'garmin' ? <GarminAccountSection account={garminAccount} /> : null}
+              {key === 'opendiving' ? (
+                <OpenDivingSection
+                  status={openDiving.status}
+                  review={openDiving.review}
+                  disabled={running !== null}
+                />
+              ) : null}
               {integration.descriptor.entities.length === 0 ? null : (
                 <EntitySelection
-                  integrationKey={key as IntegrationKey}
+                  integrationKey={key as IntegrationKey | 'opendiving'}
                   displayName={integration.descriptor.displayName}
                   entities={integration.descriptor.entities}
                   disabledEntities={integration.disabledEntities}
@@ -684,7 +705,7 @@ export function SyncPage({
               )}
               <div className="mt-5 border-t border-border pt-4 text-xs text-muted-foreground">
                 {integration.latestRun
-                  ? `${integration.latestRun.direction === 'export' ? 'export' : `${integration.latestRun.mode} import`} · ${integration.latestRun.status} · ${integration.latestRun.startedAt.toLocaleString()}`
+                  ? `${runLabel(integration.latestRun)} · ${integration.latestRun.status} · ${integration.latestRun.startedAt.toLocaleString()}`
                   : 'Nothing has run yet.'}
               </div>
             </article>

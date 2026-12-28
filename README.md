@@ -100,10 +100,10 @@ There is no public plugin SDK or dynamic plugin-loading system today.
   self-hosted Immich instance to the logbook. Asset linking, synchronization,
   and storage behavior still need a design; no Immich connector exists yet.
   Immich will not be mandatory for core logbook use.
-- **OpenDiving sync is planned.** A built-in connector to keep a Divetracx
-  logbook and an OpenDiving account in step both ways through the OpenDiving
-  API: dives, sites, buddies, certifications, and equipment. Nothing is
-  implemented yet.
+- **OpenDiving sync is built in.** It keeps a Divetracx logbook and an
+  OpenDiving account in step through the OpenDiving API: dives, sites,
+  buddies, certifications, equipment, and equipment sets. DiveJSON files and
+  sending profiles to OpenDiving are still open.
 - **Signatures already have partial support.** DiveMate signature images are
   imported, stored separately from photos by kind, and shown on the dive's
   detail page. Capturing new signatures in Divetracx is planned, not shipped.
@@ -129,7 +129,8 @@ not shipped advantages.
 ## ✨ Why Divetracx
 
 - 🔌 **Integrations are a core feature.** DiveMate, Garmin, and Subsurface
-  connect through a shared import foundation today. More integrations,
+  connect through a shared import foundation today, and OpenDiving syncs
+  both ways. More integrations,
   including Immich for photos, are planned; the architecture for a larger
   ecosystem is still being designed.
 - 📥 **Import from multiple sources.** DiveMate `.ddb` backups (with photos and
@@ -298,6 +299,35 @@ fingerprint of the upload are kept for change detection.
 
 ```bash
 bun run import:subsurface --file=backups/logbook.ssrf
+```
+
+</details>
+
+<details>
+<summary><b>OpenDiving sync</b></summary>
+
+OpenDiving is not an import source but a sync partner. Under
+**Settings → Integrations**, enter the OpenDiving address and an API key from
+your OpenDiving account settings; Divetracx checks the key before saving it,
+keeps it on the server, and never shows it again. Then pick a direction:
+
+- **Send to OpenDiving** (the default): Divetracx wins for linked records.
+- **Receive from OpenDiving**: OpenDiving wins for linked records.
+- **Two-way**: edits flow both ways. A record edited on both sides since the
+  last run is left alone on both sides and listed for you to compare and keep
+  one version.
+
+Dives, sites, buddies, equipment, equipment sets, and certifications with
+their card images are synchronized, sites, buddies, and gear before the dives
+that use them. Each record stays linked to its counterpart, so later runs
+update it instead of creating a copy. Records that might be the same as more
+than one counterpart, and records deleted on one side, are listed instead of
+guessed or deleted. Nothing is ever deleted by a run. Dives received from
+OpenDiving bring their recorded profile; Divetracx profiles are not sent yet,
+because OpenDiving accepts profiles only as uploaded files.
+
+```bash
+bun run import:incremental --integration=opendiving
 ```
 
 </details>
@@ -541,9 +571,9 @@ not whether every acceptance scenario has been executed.
 | [Private AI access](specs/007-private-ai-access/spec.md) | Private MCP access, tool controls, and activity history |
 | [Read-only demo](specs/008-read-only-demo/spec.md) | Sample history, privacy exclusions, and mutation restrictions |
 
-Two specifications describe planned features instead of existing behavior:
-the [integration layer](specs/010-integration-layer/spec.md) and, built on it,
-[OpenDiving synchronization](specs/009-opendiving-sync/spec.md).
+Two newer specifications list their remaining gaps under Implementation
+status: the [integration layer](specs/010-integration-layer/spec.md) and,
+built on it, [OpenDiving synchronization](specs/009-opendiving-sync/spec.md).
 
 The [project constitution](.specify/memory/constitution.md) captures existing
 engineering constraints. Select a feature explicitly with

@@ -10,7 +10,7 @@ import {
 import { updateIntegrationEntities } from '@/modules/integrations/server/operations'
 import type { IntegrationEntity } from '@/modules/integrations/types'
 
-type IntegrationKey = 'divemate' | 'garmin' | 'subsurface'
+type IntegrationKey = 'divemate' | 'garmin' | 'subsurface' | 'opendiving'
 
 function listNames(entities: IntegrationEntity[]) {
   const names = entities.map((entity) => entity.label)

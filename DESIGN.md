@@ -272,6 +272,18 @@ created the dive or attached to one that already existed, and a line for what
 it added (profile samples, tanks, computer events, people, gear). A dive with no
 sources says whether it was logged by hand or from computer data.
 
+### Sync review
+
+Records a sync could not settle — edited on both sides, possibly the same as
+several counterparts, or deleted on one side — are listed inside their
+integration card. Each entry names the record and why it waits, then shows a
+field table with a Divetracx and a counterpart column; differing rows use the
+`--warning` surface and carry a screen-reader “differs” note. Choices are plain
+outline buttons named after their outcome (“Keep OpenDiving”, “Copy it back”).
+A decision changes nothing on either side by itself; the next run applies it.
+Changing a sync direction asks with `window.confirm` and names what the new
+direction may overwrite.
+
 ### Data verification
 
 `/settings/data-verification` groups read-only logbook health checks into cards.

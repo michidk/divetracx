@@ -166,6 +166,29 @@
         }
       }
     },
+    "opendiving": {
+      "type": "object",
+      "properties": {
+        "sync": {
+          "type": "object",
+          "required": ["enabled", "schedule"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "schedule": { "type": "string", "minLength": 1 },
+            "timeZone": { "type": "string" },
+            "concurrencyPolicy": {
+              "type": "string",
+              "enum": ["Allow", "Forbid", "Replace"]
+            },
+            "startingDeadlineSeconds": { "type": "integer", "minimum": 0 },
+            "successfulJobsHistoryLimit": { "type": "integer", "minimum": 0 },
+            "failedJobsHistoryLimit": { "type": "integer", "minimum": 0 },
+            "backoffLimit": { "type": "integer", "minimum": 0 },
+            "resources": { "type": "object" }
+          }
+        }
+      }
+    },
     "storage": { "type": "object" },
     "postgresql": {
       "type": "object",
