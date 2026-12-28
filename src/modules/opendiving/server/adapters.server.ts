@@ -32,7 +32,7 @@ import {
   sameName,
   sitePayload,
 } from '../views'
-import type { OpenDivingClient } from './client.server'
+import { type OpenDivingClient, OpenDivingError } from './client.server'
 import {
   isUnlinked,
   type KindAdapter,
@@ -408,9 +408,14 @@ export function createAdapters(client: OpenDivingClient, context: () => SyncCont
     ).sort((left, right) => Number(left.ordinal ?? 0) - Number(right.ordinal ?? 0))
     const [primary] = recordings
     if (!primary) return
-    const profile = await client.get<RemoteProfile>(
-      `/dive/${remoteId}/recording/${String(primary.uuid)}/profile`,
-    )
+    const profile = await client
+      .get<RemoteProfile>(`/dive/${remoteId}/recording/${String(primary.uuid)}/profile`)
+      // A recording without samples answers 404; the dive itself is still valid.
+      .catch((error: unknown) => {
+        if (error instanceof OpenDivingError && error.status === 404) return null
+        throw error
+      })
+    if (!profile) return
     const mixtures = Array.isArray(raw.mixtures) ? (raw.mixtures as Json[]) : []
     const { samples, events } = profileFromRemote(
       profile,

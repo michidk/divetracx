@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { type FormEvent, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import {
   loadDiveMateWriteBackStatus,
@@ -288,9 +289,9 @@ function GarminAccountSection({ account }: { account: GarminAccount }) {
 
   async function disconnect() {
     if (
-      !window.confirm(
+      !(await confirm(
         'Disconnect the Garmin account? The tokens stored by Divetracx are deleted and scheduled imports will fail until an account is connected again.',
-      )
+      ))
     ) {
       return
     }
@@ -480,9 +481,9 @@ export function SyncPage({
 
   async function exportDiveMateToDrive() {
     if (
-      !window.confirm(
+      !(await confirm(
         'Replace DiveMate.ddb in the configured Google Drive folder with a fresh export of the current canonical Divetracx logbook? This is a one-off manual action. Google Drive will retain the previous file revision.',
-      )
+      ))
     ) {
       return
     }

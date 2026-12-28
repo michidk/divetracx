@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { ArrowLeft, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { GearSetForm } from '@/modules/gear/components/gear-set-form'
 import { deleteGearSetRecord } from '@/modules/gear/server/mutations'
 import type { getGearSetEditor } from '@/modules/gear/server/queries'
@@ -16,7 +17,10 @@ export function GearSetPage({ data }: { data: GearSetData }) {
   if (!data.set) return null
 
   async function remove() {
-    if (!data.set || !window.confirm(`Delete “${data.set.name}”? Gear items are kept.`)) {
+    if (
+      !data.set ||
+      !(await confirm(`Delete “${data.set.name}”? Gear items are kept.`))
+    ) {
       return
     }
     setDeleting(true)

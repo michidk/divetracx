@@ -262,8 +262,9 @@ pair — then the merged duration, depths, sample count and tank handling as mon
 values. When the survivor is not the dive being viewed, a `--warning` note says
 so before the confirmation does. Blocking problems — overlapping dives — show as
 red text with an alert icon and disable the action; consequences that are merely
-worth knowing use the `--warning` surface. Confirmation is `window.confirm`,
-matching dive deletion, and it names every dive that will be deleted.
+worth knowing use the `--warning` surface. Confirmation uses the shared
+confirm dialog, matching dive deletion, and it names every dive that will be
+deleted.
 
 A dive that absorbed others lists them under “Merged from” in its “Recorded by”
 panel. That panel names every computer and app the dive was read from — device
@@ -281,8 +282,9 @@ field table with a Divetracx and a counterpart column; differing rows use the
 `--warning` surface and carry a screen-reader “differs” note. Choices are plain
 outline buttons named after their outcome (“Keep OpenDiving”, “Copy it back”).
 A decision changes nothing on either side by itself; the next run applies it.
-Changing a sync direction asks with `window.confirm` and names what the new
-direction may overwrite.
+Changing a sync direction asks with the confirm dialog and names what the new
+direction may overwrite. Sync now starts the run on the server and polls for its
+result, so no proxy timeout cuts it off.
 
 ### Data verification
 
@@ -326,7 +328,15 @@ Settings as `min-h-16` rows with an icon tile and one-line description; the
 current destination uses `bg-accent` with a filled primary tile. The page frame
 adds `pb-[calc(6rem+env(safe-area-inset-bottom))]` and toasts are offset above
 the bar so neither is covered. Demo builds show an amber read-only banner
-directly under the header.
+directly under the header. While an import, export or sync is running anywhere,
+including the nightly job, the same amber banner names it on every page with a
+spinning sync icon; route data reloads when the last run ends.
+
+Every confirmation uses `confirm()` from `src/components/ui/confirm-dialog.tsx`,
+never the browser's native dialog. It opens a centred card with a title, an
+optional description, an outline Cancel and the confirm button, which is
+destructive for deletions and named after the action (“Delete”, “Disconnect”,
+“Switch”). Escape and the backdrop cancel.
 
 A detail page that belongs to an ordered series pairs its back link with a
 prev/next control on the same row: outline buttons carrying a chevron, the word

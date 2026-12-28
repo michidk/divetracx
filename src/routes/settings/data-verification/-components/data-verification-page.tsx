@@ -18,6 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { formatDiveDate, formatDuration, formatMeters } from '@/modules/dives/format'
 import type { getDataVerificationStatus } from '@/modules/dives/server/maintenance'
@@ -135,10 +136,10 @@ function NumberingCheck({ status }: { status: Status['numbering'] }) {
 
   async function run() {
     if (
-      !window.confirm(
+      !(await confirm(
         `Renumber all ${status.totalDives} dives chronologically to ${numberRange}? ` +
           `${status.wouldChange} dives will get a new number. The new numbers are included in future exports.`,
-      )
+      ))
     ) {
       return
     }

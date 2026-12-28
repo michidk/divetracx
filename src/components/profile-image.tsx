@@ -3,6 +3,7 @@ import { Camera, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import diverFallbackUrl from '@/assets/diver-fallback.png?url'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { mediaUrl } from '@/lib/public-url'
 import { deletePicture } from '@/modules/media/server/mutations'
 
@@ -59,7 +60,7 @@ export function ProfileImage({
   }
 
   async function remove() {
-    if (!image || !window.confirm(`Remove this ${normalizedLabel} image?`)) return
+    if (!image || !(await confirm(`Remove this ${normalizedLabel} image?`))) return
     setBusy(true)
     setMessage(null)
     try {

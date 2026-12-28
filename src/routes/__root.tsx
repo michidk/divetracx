@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
 import { AppError } from '@/components/app-error'
 import { AppShell } from '@/components/app-shell'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Toaster } from '@/components/ui/toaster'
 import { publicUrl } from '@/lib/public-url'
 import '../styles.css'
@@ -53,6 +54,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <Toaster />
+        <ConfirmDialog />
         <Scripts />
       </body>
     </html>

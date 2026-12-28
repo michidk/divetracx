@@ -2,7 +2,9 @@ import { useRouter } from '@tanstack/react-router'
 import { Link2, Link2Off, RefreshCw } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
+import { announceSyncStarted } from '@/modules/integrations/sync-activity'
 import {
   changeOpenDivingDirection,
   connectOpenDiving,
@@ -10,7 +12,8 @@ import {
   disconnectOpenDiving,
   type getOpenDivingReview,
   type getOpenDivingStatus,
-  synchronizeOpenDiving,
+  getOpenDivingSyncRun,
+  startOpenDivingSync,
 } from '@/modules/opendiving/server/account'
 
 type Status = Awaited<ReturnType<typeof getOpenDivingStatus>>
@@ -36,8 +39,10 @@ const DIRECTIONS: Array<{ value: Direction; label: string; detail: string }> = [
   },
 ]
 
+// A proxy error page arrives as the message; never show markup to the owner.
 function errorText(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback
+  const message = error instanceof Error ? error.message : ''
+  return message && !/^\s*</.test(message) ? message : fallback
 }
 
 function show(value: unknown) {
@@ -290,28 +295,34 @@ export function OpenDivingSection({
     )
   }
 
-  function changeDirection(direction: Direction) {
+  async function changeDirection(direction: Direction) {
     const choice = DIRECTIONS.find((entry) => entry.value === direction)
     if (!choice || direction === status.direction) return
-    if (!window.confirm(`Switch to “${choice.label}”? ${choice.detail}`)) return
+    const confirmed = await confirm({
+      title: `Switch to “${choice.label}”?`,
+      description: choice.detail,
+      confirmLabel: 'Switch',
+    })
+    if (!confirmed) return
     void act(
       'direction',
       async () => {
         await changeOpenDivingDirection({ data: { direction } })
-        return `Direction set to ${choice.label.toLowerCase()}.`
+        return `Direction set to “${choice.label}”.`
       },
       'Could not change the direction',
     )
   }
 
-  function disconnect() {
-    if (
-      !window.confirm(
-        'Disconnect OpenDiving? The access key is deleted. Links between records are kept, so reconnecting continues where it stopped.',
-      )
-    ) {
-      return
-    }
+  async function disconnect() {
+    const confirmed = await confirm({
+      title: 'Disconnect OpenDiving?',
+      description:
+        'The access key is deleted. Links between records are kept, so reconnecting continues where it stopped.',
+      confirmLabel: 'Disconnect',
+      destructive: true,
+    })
+    if (!confirmed) return
     void act(
       'disconnect',
       async () => {
@@ -326,7 +337,19 @@ export function OpenDivingSection({
     void act(
       'sync',
       async () => {
-        const result = await synchronizeOpenDiving()
+        // The sync runs on the server; poll so no proxy timeout cuts it off.
+        let run = await startOpenDivingSync()
+        announceSyncStarted()
+        while (run.state === 'running') {
+          await new Promise((resolve) => window.setTimeout(resolve, 2_000))
+          const latest = await getOpenDivingSyncRun()
+          if (!latest || latest.id !== run.id) throw new Error('The sync status was lost')
+          run = latest
+        }
+        if (run.state === 'failed' || !run.result) {
+          throw new Error(run.error ?? 'OpenDiving sync failed')
+        }
+        const result = run.result
         const { sent, received, unchanged, review: waiting, failed } = result.totals
         return [
           `${sent} sent, ${received} received, ${unchanged} unchanged.`,
@@ -364,7 +387,7 @@ export function OpenDivingSection({
                     name="opendiving-direction"
                     className="mt-1 size-4 accent-primary"
                     checked={status.direction === entry.value}
-                    onChange={() => changeDirection(entry.value)}
+                    onChange={() => void changeDirection(entry.value)}
                   />
                   <span>
                     <span className="font-medium">{entry.label}</span>
@@ -389,7 +412,7 @@ export function OpenDivingSection({
               type="button"
               variant="outline"
               disabled={locked}
-              onClick={disconnect}
+              onClick={() => void disconnect()}
             >
               <Link2Off size={16} aria-hidden="true" />
               Disconnect

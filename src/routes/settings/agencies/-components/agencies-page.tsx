@@ -2,6 +2,7 @@ import { Link, useRouter } from '@tanstack/react-router'
 import { ArrowLeft, LockKeyhole, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { AgencyMark } from '@/modules/profile/components/agency-mark'
 import {
@@ -70,7 +71,7 @@ export function AgenciesPage({ agencies }: { agencies: Agency[] }) {
   }
 
   async function remove(agency: Agency) {
-    if (!window.confirm(`Delete “${agency.name}”?`)) return
+    if (!(await confirm(`Delete “${agency.name}”?`))) return
     setRemovingId(agency.id)
     setMessage(null)
     try {

@@ -2,6 +2,7 @@ import { useRouter } from '@tanstack/react-router'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/ui/confirm-dialog'
 
 export function DeleteRecordButton({
   onDelete,
@@ -20,7 +21,7 @@ export function DeleteRecordButton({
   const [message, setMessage] = useState<string | null>(null)
 
   async function run() {
-    if (!window.confirm(confirmText)) return
+    if (!(await confirm(confirmText))) return
     setDeleting(true)
     setMessage(null)
     try {

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { diveTypeIcon } from '@/components/dive-type-icon'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { formatDiveDate, formatDuration, formatMeters } from '@/modules/dives/format'
 import type { getMergeCandidates, getMergePreview } from '@/modules/dives/server/merge'
 import { getMergePreview as loadPreview, mergeDives } from '@/modules/dives/server/merge'
@@ -77,11 +78,11 @@ export function MergePage({
       .map((segment) => segment.label)
       .join('\n')
     if (
-      !window.confirm(
+      !(await confirm(
         `Keep ${preview.keeperLabel}\n\nand delete:\n${removed}\n\n` +
           'Their profiles, tanks, buddies, gear and photos move across. This ' +
           'cannot be undone.',
-      )
+      ))
     ) {
       return
     }

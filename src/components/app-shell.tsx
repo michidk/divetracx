@@ -1,4 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
+import { RefreshCw } from 'lucide-react'
 import type { FormEvent, ReactNode } from 'react'
 import { MobileNav } from '@/components/mobile-nav'
 import { DEMO_MODE } from '@/lib/build-mode'
@@ -10,6 +11,35 @@ import {
   primaryNavigation,
   settingsNavigation,
 } from '@/lib/navigation'
+import { runLabel } from '@/modules/integrations/run-label'
+import { useActiveSyncRuns } from '@/modules/integrations/sync-activity'
+
+function Banner({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-amber-950">
+      <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 text-center text-sm font-medium">
+        {icon}
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/** Visible on every page while an import, export or sync is writing. */
+function SyncBanner() {
+  const runs = useActiveSyncRuns()
+  if (runs.length === 0) return null
+  const names = runs.map((run) => `${run.integration} ${runLabel(run)}`)
+  return (
+    <div role="status" aria-live="polite">
+      <Banner
+        icon={<RefreshCw className="size-4 shrink-0 animate-spin" aria-hidden="true" />}
+      >
+        {names.join(', ')} in progress. Records may change until it finishes.
+      </Banner>
+    </div>
+  )
+}
 
 function LogoMark({ size }: { size: number }) {
   return (
@@ -79,13 +109,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       {DEMO_MODE ? (
-        <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-amber-950">
-          <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 text-center text-sm font-medium">
-            <LockKeyholeIcon />
-            Demo mode: explore sample data; changes are disabled.
-          </div>
-        </div>
-      ) : null}
+        <Banner icon={<LockKeyholeIcon />}>
+          Demo mode: explore sample data; changes are disabled.
+        </Banner>
+      ) : (
+        <SyncBanner />
+      )}
       <main
         onSubmitCapture={DEMO_MODE ? preventDemoSubmit : undefined}
         className="mx-auto w-full max-w-6xl px-4 py-8 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:py-12"

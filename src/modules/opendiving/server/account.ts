@@ -4,7 +4,8 @@ import {
   connectOpenDivingAccount,
   disconnectOpenDivingAccount,
   loadOpenDivingStatus,
-  runOpenDivingSyncForUi,
+  getOpenDivingSyncRun as loadOpenDivingSyncRun,
+  startOpenDivingSyncRun,
   updateOpenDivingDirection,
 } from './account.server'
 import { loadOpenDivingReviewItems, resolveOpenDivingReviewItem } from './review.server'
@@ -32,8 +33,12 @@ export const disconnectOpenDiving = createServerFn({ method: 'POST' }).handler((
   disconnectOpenDivingAccount(),
 )
 
-export const synchronizeOpenDiving = createServerFn({ method: 'POST' }).handler(() =>
-  runOpenDivingSyncForUi(),
+export const startOpenDivingSync = createServerFn({ method: 'POST' }).handler(() =>
+  startOpenDivingSyncRun(),
+)
+
+export const getOpenDivingSyncRun = createServerFn({ method: 'GET' }).handler(() =>
+  loadOpenDivingSyncRun(),
 )
 
 export const getOpenDivingReview = createServerFn({ method: 'GET' }).handler(

@@ -5,6 +5,7 @@ import { RatingInput } from '@/components/entity-form'
 import { SaveButton, useTransientSavedState } from '@/components/save-button'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -277,7 +278,9 @@ export function DiveEditor({
   async function removeDive() {
     if (isNew) return
     if (
-      !window.confirm('Delete this dive and its recorded profile? This cannot be undone.')
+      !(await confirm(
+        'Delete this dive and its recorded profile? This cannot be undone.',
+      ))
     ) {
       return
     }

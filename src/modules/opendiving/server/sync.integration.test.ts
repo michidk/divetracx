@@ -232,6 +232,19 @@ describe.skipIf(!enabled)('OpenDiving synchronization', () => {
     expect(again.totals.received).toBe(0)
   })
 
+  test('pull keeps a dive whose recording has no profile', async () => {
+    server.insert('/dive', {
+      start_time: '2026-04-03T08:00:00+02:00',
+      max_depth: 12,
+      recordings: [{ uuid: 'rec-empty', ordinal: 0 }],
+    })
+
+    const result = await sync('pull')
+    expect(result.errors).toEqual([])
+    expect(await getDb().select().from(dives)).toHaveLength(1)
+    expect(await getDb().select().from(diveProfileSamples)).toHaveLength(0)
+  })
+
   test('two-way sync moves one-sided edits and asks about edits on both sides', async () => {
     const { site, buddy } = await seedLocal()
     await sync('both')

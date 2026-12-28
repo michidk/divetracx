@@ -3,6 +3,7 @@ import { ImagePlus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { type GalleryPicture, PictureGallery } from '@/components/picture-gallery'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { deletePicture } from '@/modules/media/server/mutations'
 
 export function PhotoManager({
@@ -45,7 +46,7 @@ export function PhotoManager({
   }
 
   async function remove(picture: GalleryPicture) {
-    if (!window.confirm('Delete this photo? This cannot be undone.')) return
+    if (!(await confirm('Delete this photo? This cannot be undone.'))) return
     setBusy(true)
     setMessage(null)
     try {

@@ -2,6 +2,7 @@ import { useRouter } from '@tanstack/react-router'
 import { Check, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { confirm } from '@/components/ui/confirm-dialog'
 import { Input } from '@/components/ui/input'
 
 export interface TaxonomyItem {
@@ -52,7 +53,7 @@ function TaxonomyRow({
   }
 
   async function remove() {
-    if (!window.confirm(`Delete “${item.name}”?`)) return
+    if (!(await confirm(`Delete “${item.name}”?`))) return
     setSaving(true)
     setMessage(null)
     try {
