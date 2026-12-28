@@ -26,6 +26,7 @@ external_values=(
   --set divemate.googleDriveFolderId=example-folder-id
   --set sync.enabled=true
   --set garmin.sync.enabled=true
+  --set opendiving.sync.enabled=true
   --set mcp.enabled=true
 )
 
@@ -37,6 +38,7 @@ bundled_values=(
   --set divemate.googleDriveFolderId=example-folder-id
   --set sync.enabled=true
   --set garmin.sync.enabled=true
+  --set opendiving.sync.enabled=true
 )
 
 run_helm lint charts "${external_values[@]}"

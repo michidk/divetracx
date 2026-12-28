@@ -365,6 +365,13 @@
       "when": 1798409775560,
       "tag": "0051_external_record_links_pkey_name",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798467116383,
+      "tag": "0052_two_way_sync",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, CheckCircle2, CircleAlert, Clock3, LoaderCircle } from 'lucide-react'
+import { runLabel } from '@/modules/integrations/run-label'
 import type { getImportLogs } from '@/modules/integrations/server/operations'
 
 type ImportLogs = Awaited<ReturnType<typeof getImportLogs>>
@@ -56,8 +57,7 @@ export function SyncLogsPage({ logs }: { logs: ImportLogs }) {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-semibold">
-                      {log.integrationName}{' '}
-                      {log.direction === 'export' ? 'export' : `${log.mode} import`}
+                      {log.integrationName} {runLabel(log)}
                     </h2>
                     <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                       {log.status} · {log.trigger}
@@ -76,6 +76,8 @@ export function SyncLogsPage({ logs }: { logs: ImportLogs }) {
             <p className="mt-5 text-sm text-muted-foreground">
               {log.direction === 'export' ? (
                 `${log.recordsDiscovered} dives exported`
+              ) : log.direction === 'sync' ? (
+                `${log.recordsUpdated} sent · ${log.recordsCreated} received · ${log.recordsSkipped} unchanged or waiting · ${log.recordsFailed} failed`
               ) : (
                 <>
                   {log.recordsDiscovered} discovered · {log.recordsCreated} new ·{' '}

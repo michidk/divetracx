@@ -33,8 +33,8 @@ decisions:
 - Plan optional Immich integration for photos. Asset linking,
   synchronization, and storage behavior are not designed or implemented yet.
   Do not make Immich mandatory for core logbook use.
-- Plan OpenDiving synchronization as a built-in connector, not a separate
-  service. Nothing is implemented; `roadmap.md` lists the intended steps.
+- OpenDiving synchronization is a built-in connector, not a separate service.
+  Spec 009 lists what is built and its gaps; `roadmap.md` lists what is open.
 - Preserve dive-verification signatures as a supported logbook concern.
   Imported DiveMate signature images already have a distinct picture kind
   and a dedicated display. Native signature capture is planned, not shipped;

@@ -3,6 +3,7 @@ import '@tanstack/react-start/server-only'
 import { diveMateConnector } from '@/modules/divemate/server/sync.server'
 import { fileExportConnectors } from '@/modules/export/server/connectors.server'
 import { garminConnector } from '@/modules/garmin/server/connector.server'
+import { openDivingConnector } from '@/modules/opendiving/server/connector.server'
 import { subsurfaceConnector } from '@/modules/subsurface/server/connector.server'
 import type { ImportingConnector, IntegrationConnector } from './types'
 
@@ -10,6 +11,7 @@ const connectors = new Map<string, IntegrationConnector>(
   [
     diveMateConnector as IntegrationConnector,
     garminConnector as IntegrationConnector,
+    openDivingConnector,
     subsurfaceConnector as IntegrationConnector,
     ...fileExportConnectors,
   ].map((connector) => [connector.descriptor.key, connector]),

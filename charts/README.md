@@ -55,6 +55,22 @@ the same short-lived login challenge; passwords and verification codes are not
 persisted. Upgrades from the former adapter deployment require one reconnect;
 its old token volume is intentionally not reused. Garmin export is not supported.
 
+## OpenDiving
+
+The OpenDiving connector also runs in the server process. Connect the account
+and choose the direction under Settings → Integrations; the API key is stored
+in PostgreSQL. A scheduled run uses those settings and records its trigger as
+`schedule`:
+
+```yaml
+opendiving:
+  sync:
+    enabled: true # daily OpenDiving sync CronJob
+```
+
+The Job mounts the same upload storage as the application, because
+certification card images are copied between both sides.
+
 ## Install with external PostgreSQL
 
 Prefer a Secret containing the complete database URL:

@@ -152,6 +152,25 @@ garmin:
       requests:
         cpu: 50m
         memory: 128Mi
+opendiving:
+  sync:
+    # Scheduled OpenDiving sync. Connect the account and pick the direction
+    # under Settings > Integrations first; the job uses those settings.
+    enabled: false
+    schedule: "45 3 * * *"
+    timeZone: "Etc/UTC"
+    concurrencyPolicy: Forbid
+    startingDeadlineSeconds: 3600
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+    backoffLimit: 2
+    resources:
+      limits:
+        cpu: 500m
+        memory: 384Mi
+      requests:
+        cpu: 50m
+        memory: 128Mi
 storage:
   provider: local
   local:

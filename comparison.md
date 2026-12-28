@@ -47,7 +47,7 @@ code · 🚫 out of scope on purpose
 | Backup and restore | ❌ The JSON export is not a full backup and cannot be re-imported | ✅ Re-importable archive with logbook data, drafts, original computer files, and images |
 | API | 🟡 Export and import endpoints only; no documented API | ✅ REST with OpenAPI and account-scoped keys |
 | MCP | 🟡 Private and stateless, per-tool switches, activity history. No OAuth: every client on the private endpoint can use every enabled tool | ✅ Opt-in, OAuth consent, per-connection permissions |
-| Divetracx ↔ OpenDiving sync | 🚧 Planned as a built-in connector, see the [roadmap](roadmap.md#-opendiving-sync) | ❌ |
+| Divetracx ↔ OpenDiving sync | ✅ Built-in connector, one-way or two-way; profiles only from OpenDiving so far, see the [roadmap](roadmap.md#-opendiving-sync) | ❌ |
 | Integration architecture | 🟡 One model for imports and exports, static registry, shared run history and connection store. No plugin SDK | 🟡 Clients use the API; file readers live in the DiveJSON package |
 
 ## 📒 Logging a dive

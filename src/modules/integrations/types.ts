@@ -15,6 +15,12 @@ export interface IntegrationCapabilities {
   fileExport: boolean
   /** Sends the logbook to the connected account or remote storage. */
   accountExport: boolean
+  /**
+   * Keeps the logbook and a connected account in step in the direction the
+   * owner chose, with conflicts listed for the owner. Runs through
+   * `synchronize` instead of the import and export services.
+   */
+  sync?: boolean
 }
 
 /**
@@ -153,6 +159,7 @@ export interface IntegrationConnector<TData = unknown> {
   applyImport?(context: ApplyImportContext<TData>): Promise<CanonicalChangeCounts>
   exportFile?(): Promise<IntegrationExport>
   exportToAccount?(): Promise<IntegrationAccountExport>
+  synchronize?(trigger: ImportTrigger): Promise<unknown>
 }
 
 export type ImportingConnector<TData = unknown> = IntegrationConnector<TData> &

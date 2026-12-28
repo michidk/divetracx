@@ -9,6 +9,8 @@ import {
 import { loadSyncDecisions, resolveSyncDecision } from './owner-edits.server'
 
 const integrationKey = z.enum(['divemate', 'garmin', 'subsurface'])
+// OpenDiving synchronizes through its own functions but shares the selection.
+const selectableKey = z.enum(['divemate', 'garmin', 'subsurface', 'opendiving'])
 
 export const getIntegrationStatus = createServerFn({ method: 'GET' }).handler(
   loadIntegrationStatus,
@@ -23,7 +25,7 @@ export const runIncrementalImport = createServerFn({ method: 'POST' })
 export const updateIntegrationEntities = createServerFn({ method: 'POST' })
   .validator(
     z.object({
-      integrationKey,
+      integrationKey: selectableKey,
       disabledEntities: z.array(z.string().min(1).max(64)).max(64),
     }),
   )

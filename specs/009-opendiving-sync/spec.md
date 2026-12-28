@@ -1,9 +1,9 @@
 # Feature Specification: OpenDiving Synchronization
 
-**Feature Branch**: None yet; specification only.
+**Feature Branch**: None; built on `main`.
 **Created**: 2026-12-27
 **Updated**: 2026-12-28: two-way synchronization is the goal, covering every record kind both sides can store.
-**Status**: Draft; planned feature, not implemented.
+**Status**: Implemented with the gaps listed under [Implementation status](#implementation-status).
 **Input**: Keep a Divetracx logbook and an OpenDiving account in step both ways through a built-in integration, for everything both sides can store, with conflicts decided by the owner instead of merged automatically.
 **Depends on**: [Integration Layer](../010-integration-layer/spec.md).
 **Related**: [Roadmap](../../roadmap.md#-opendiving-sync), [Import Synchronization](../002-import-synchronization/spec.md), [Data Portability](../006-data-portability/spec.md).
@@ -149,3 +149,28 @@ As the owner, I can choose what is synchronized, run it on a schedule, and under
 - One OpenDiving account per Divetracx logbook.
 - Whether OpenDiving reports when a record last changed is unknown; if it does not, runs compare every record and take longer.
 - Stories 1 to 3 are delivered in order; each can ship and be useful without the later ones, but the integration is complete only with two-way synchronization.
+
+## Implementation status
+
+Built: the connection with address and API key, the three directions with
+confirmation, links for every record kind in the table above, repeatable runs
+that skip unchanged records, conflict, uncertain-pairing and missing-record
+lists with owner decisions that the next run applies, card images with their
+certification, profiles received with OpenDiving dives, a scheduled CronJob
+next to the **Sync now** button, and run history with counts per kind.
+
+Gaps against this specification:
+
+- **FR-016 (DiveJSON files):** not built. Exchanging files without an account
+  still needs a DiveJSON reader and writer.
+- **Profiles from Divetracx:** OpenDiving accepts profiles only as uploaded
+  files or DiveJSON imports, so profiles are received but not sent yet.
+- **Fields:** visibility, current, waves, and weather are not synchronized.
+  Equipment carries name, brand, type, notes, and archived state; model,
+  serial number, purchase, and service dates stay on their side. Saved
+  OpenDiving Commons sites accept only notes from their owner.
+- **FR-007 (provenance):** records received from OpenDiving are linked in the
+  sync tables, not in the import source associations other integrations use.
+- **FR-013 (partial writes):** local writes are transactional. A record sent to
+  OpenDiving with card images takes several requests; if one fails, the run
+  reports it and the next run sends the rest.

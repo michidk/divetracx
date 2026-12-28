@@ -71,7 +71,7 @@ function importFailure(
   return error
 }
 
-async function withImportLock<T>(action: () => Promise<T>): Promise<T> {
+export async function withImportLock<T>(action: () => Promise<T>): Promise<T> {
   const release = await tryAcquireDbAdvisoryLock(IMPORT_LOCK_KEY)
   if (!release) throw new ImportAlreadyRunningError()
   try {
