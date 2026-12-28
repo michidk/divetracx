@@ -101,8 +101,9 @@ There is no public plugin SDK or dynamic plugin-loading system today.
   and storage behavior still need a design; no Immich connector exists yet.
   Immich will not be mandatory for core logbook use.
 - **OpenDiving sync is planned.** A built-in connector to keep a Divetracx
-  logbook and an OpenDiving account in step, one-directional at first, through the
-  OpenDiving API. Nothing is implemented yet.
+  logbook and an OpenDiving account in step both ways through the OpenDiving
+  API: dives, sites, buddies, certifications, and equipment. Nothing is
+  implemented yet.
 - **Signatures already have partial support.** DiveMate signature images are
   imported, stored separately from photos by kind, and shown on the dive's
   detail page. Capturing new signatures in Divetracx is planned, not shipped.

@@ -9,7 +9,7 @@ here is shipped, and there are no dates. For what works today, see the
 | | What | Status |
 | --- | --- | --- |
 | 🧩 | **Integration architecture** for many integrations, one import/export model, and a shared sync layer; existing integrations move onto it ([#93](https://github.com/michidk/divetracx/issues/93)) | [Built](specs/010-integration-layer/spec.md#implementation-status), with gaps listed there |
-| 🔄 | **OpenDiving sync** as a built-in connector, not a separate service ([#97](https://github.com/michidk/divetracx/issues/97)) | [Specified](specs/009-opendiving-sync/spec.md), after the integration layer |
+| 🔄 | **OpenDiving sync** as a built-in connector, not a separate service ([#97](https://github.com/michidk/divetracx/issues/97)) | [Specified](specs/009-opendiving-sync/spec.md): two-way, all shared records |
 | 📴 | **Offline** logbook access and dive logging ([#92](https://github.com/michidk/divetracx/issues/92)) | Not started |
 | 🖼️ | **Immich** photo integration, optional ([#94](https://github.com/michidk/divetracx/issues/94)) | Not designed |
 | ✍️ | **Native signature capture** for dive verification ([#95](https://github.com/michidk/divetracx/issues/95)) | Imported signatures work today |
@@ -18,24 +18,24 @@ here is shipped, and there are no dates. For what works today, see the
 ### 🔄 OpenDiving sync
 
 Keep a Divetracx logbook and an [OpenDiving](https://opendiving.app) account in
-step. It is a connector next to DiveMate, Garmin, and Subsurface, built on
-the integration layer above once that exists.
-The [specification](specs/009-opendiving-sync/spec.md) has the details.
+step both ways. It is a connector next to DiveMate, Garmin, and Subsurface,
+built on the integration layer above. The
+[specification](specs/009-opendiving-sync/spec.md) has the details.
 
-- **One direction first.** One side is the source of truth and the other is a
-  copy, so there are no conflicts to resolve. The owner picks the direction;
-  Divetracx to OpenDiving is the default and ships first.
-- **Two-way later, without automatic merging.** A dive changed on both sides
-  since the last sync is skipped and listed for the owner, who picks the
-  version to keep. Needs a stored copy of the last synced state per dive.
+- **Everything both sides store:** dives with profile, cylinders, buddies, and
+  equipment used, plus dive sites, buddies, certifications with card images,
+  equipment, and equipment sets.
+- **Two-way is the goal, without automatic merging.** A record changed on both
+  sides since the last sync is skipped and listed for the owner, who picks
+  the version to keep. The two single directions are built first and stay
+  selectable; Divetracx to OpenDiving is the default.
 - **Directly through the OpenDiving REST API** with an account API key. It
-  has per-dive read, create, and update endpoints with stable IDs, which the
-  connector stores to update the same dive on later runs.
+  has read, create, and update endpoints with stable IDs for each of these
+  record kinds, which the connector stores to update the same record later.
 - **DiveJSON file import and export** as the offline, no-account fallback.
 
-Fields the receiving side has no place for are dropped: trips, species, and
-separate recordings per computer in OpenDiving; photos and signatures in
-Divetracx.
+Records only one side has stay there: trips, courses, tags, species, and gear
+service history in OpenDiving; photos and signatures in Divetracx.
 
 ## 💡 Ideas, not decided
 
