@@ -446,34 +446,27 @@ export function SignaturesSection({ dive }: { dive: DiveData }) {
                 />
               </button>
               <div className="mt-3 grid gap-2">
-                <SignerSelect
-                  items={signerItems(dive, signature)}
-                  value={signature.buddyId ?? UNKNOWN_SIGNER}
-                  label="Signed by"
-                  disabled={busy}
-                  onChange={(buddyId) =>
-                    void run(
-                      () =>
-                        setSignatureSigner({
-                          data: { signatureId: signature.id, buddyId: buddyId || null },
-                        }),
-                      'Saving the signer failed',
-                    )
-                  }
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <Badge
-                      variant={signature.source === 'drawn' ? 'accent' : 'secondary'}
-                    >
-                      {SOURCE_LABELS[signature.source]}
-                    </Badge>
-                    {signature.signedAt ? (
-                      <span className="text-xs text-muted-foreground">
-                        {formatSignedAt(signature.signedAt)}
-                      </span>
-                    ) : null}
-                  </span>
+                <div className="flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <SignerSelect
+                      items={signerItems(dive, signature)}
+                      value={signature.buddyId ?? UNKNOWN_SIGNER}
+                      label="Signed by"
+                      disabled={busy}
+                      onChange={(buddyId) =>
+                        void run(
+                          () =>
+                            setSignatureSigner({
+                              data: {
+                                signatureId: signature.id,
+                                buddyId: buddyId || null,
+                              },
+                            }),
+                          'Saving the signer failed',
+                        )
+                      }
+                    />
+                  </div>
                   <button
                     type="button"
                     disabled={busy}
@@ -492,6 +485,16 @@ export function SignaturesSection({ dive }: { dive: DiveData }) {
                     Delete
                   </button>
                 </div>
+                <span className="flex flex-wrap items-center gap-2">
+                  <Badge variant={signature.source === 'drawn' ? 'accent' : 'secondary'}>
+                    {SOURCE_LABELS[signature.source]}
+                  </Badge>
+                  {signature.signedAt ? (
+                    <span className="text-xs text-muted-foreground">
+                      {formatSignedAt(signature.signedAt)}
+                    </span>
+                  ) : null}
+                </span>
               </div>
             </li>
           ))}
