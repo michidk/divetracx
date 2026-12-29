@@ -49,7 +49,11 @@ export function ImageLightbox({
       >
         <X aria-hidden="true" />
       </button>
-      <img src={src} alt={alt} className="max-h-full max-w-full object-contain" />
+      <img
+        src={src}
+        alt={alt}
+        className="max-h-full max-w-full bg-white object-contain"
+      />
     </div>
   )
 }

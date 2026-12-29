@@ -14,6 +14,7 @@ import {
   diveEvents,
   diveProfileSamples,
   divers,
+  diveSignatures,
   diveSites,
   dives,
   diveTypes,
@@ -31,7 +32,7 @@ export async function loadExportSnapshot(): Promise<ExportSnapshot> {
   return getDb().transaction(
     async (transaction) => ({
       format: 'divetracx-backup',
-      version: 20,
+      version: 21,
       exportedAt: new Date().toISOString(),
       data: {
         agencies: await transaction.select().from(agencies),
@@ -55,6 +56,7 @@ export async function loadExportSnapshot(): Promise<ExportSnapshot> {
         diveEvents: await transaction.select().from(diveEvents),
         tanks: await transaction.select().from(tanks),
         pictures: await transaction.select().from(pictures),
+        diveSignatures: await transaction.select().from(diveSignatures),
         importRuns: await transaction.select().from(importRuns),
       },
     }),

@@ -12,7 +12,7 @@ here is shipped, and there are no dates. For what works today, see the
 | 🔄 | **OpenDiving sync** as a built-in connector, not a separate service ([#97](https://github.com/michidk/divetracx/issues/97)) | [Built](specs/009-opendiving-sync/spec.md#implementation-status), with gaps listed there |
 | 📴 | **Offline** logbook access and dive logging ([#92](https://github.com/michidk/divetracx/issues/92)) | Not started |
 | 🖼️ | **Immich** photo integration, optional ([#94](https://github.com/michidk/divetracx/issues/94)) | Not designed |
-| ✍️ | **Native signature capture** for dive verification ([#95](https://github.com/michidk/divetracx/issues/95)) | Imported signatures work today |
+| ✍️ | **Signature capture** for dive verification ([#95](https://github.com/michidk/divetracx/issues/95)) | Built: signature pad, image import, signer per signature. Open: signing from a buddy's own device, cropping imported images |
 | 🧪 | **Technical-diving data fidelity** audit ([#96](https://github.com/michidk/divetracx/issues/96)) | Not started |
 
 ### 🔄 OpenDiving sync

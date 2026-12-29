@@ -76,8 +76,8 @@ Divetracx's development priorities are:
   internet connection, including on boats and at remote dive sites.
 - Detailed records for advanced and technical divers, including multiple
   cylinders, gas mixes, decompression profiles, and computer events.
-- Dive-verification signatures, preserving imported signatures today and
-  adding a native signing workflow as a development goal.
+- Dive-verification signatures: buddies sign a dive in Divetracx, and
+  signatures imported from DiveMate are kept.
 
 These priorities guide development, not a promise that every capability is
 already available. Self-hosting and the integrations described below exist
@@ -104,10 +104,12 @@ There is no public plugin SDK or dynamic plugin-loading system today.
   OpenDiving account in step through the OpenDiving API: dives, sites,
   buddies, certifications, equipment, and equipment sets. DiveJSON files and
   sending profiles to OpenDiving are still open.
-- **Signatures already have partial support.** DiveMate signature images are
-  imported, stored separately from photos by kind, and shown on the dive's
-  detail page. Capturing new signatures in Divetracx is planned, not shipped.
-  Preserving an imported image is not the same as a native signing workflow.
+- **Buddies sign dives on the dive page.** They draw on a signature pad on the
+  same device, or you import a photo or scan of a signed logbook page. Each
+  signature records who signed and when, and is kept apart from photos.
+  DiveMate signatures are imported without a signer, because DiveMate never
+  recorded one; pick it afterwards. Signing from a buddy's own device and
+  cropping imported images are not built yet.
 - **Marine-life tracking is deliberately out of scope.** Species catalogs,
   sighting counts, and biodiversity features are not planned. Their absence
   is a scope decision, not a backlog to copy from another logbook.
@@ -123,8 +125,7 @@ a broader file-import workflow, and separate computer recordings.
 
 See [the detailed feature comparison](comparison.md) for implemented workflows,
 source evidence, intentional exclusions, and proposed next steps. Offline
-operation, Immich integration, and native signature capture are Divetracx goals,
-not shipped advantages.
+operation and Immich integration are Divetracx goals, not shipped advantages.
 
 ## ✨ Why Divetracx
 
@@ -151,8 +152,9 @@ not shipped advantages.
   values, not a dive's tanks, buddies, gear, or profile.
 - 📈 **Complete dive detail.** Profiles, tanks, gases, pressure, temperature,
   decompression ceiling, ppO₂, notes, ratings, and media in one place.
-- ✍️ **Keep dive signatures.** Signature images imported from DiveMate appear
-  separately from photos. Collecting new signatures in Divetracx is planned.
+- ✍️ **Dive signatures.** Buddies sign on a signature pad or by importing a
+  signed logbook page, and each signature shows who signed. DiveMate signatures
+  come across too.
 - 🗺️ **Maps and statistics.** Interactive profiles, a site map with a
   click-to-pin coordinate picker, calendar activity, trends, personal records,
   and aggregate statistics.

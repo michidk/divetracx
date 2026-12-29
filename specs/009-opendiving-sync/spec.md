@@ -24,7 +24,7 @@ Every record kind that both sides can store is synchronized, together with the l
 Record kinds that only one side has stay on that side and are never treated as removed. The field mapping settled during planning may move a detail between these lists:
 
 - **Only in OpenDiving**: trips, courses, tags, species, gear service history, contacts, and separate recordings per computer.
-- **Only in Divetracx**: dive photos, signature images, buddies' certifications and agency memberships, shops, and boats.
+- **Only in Divetracx**: dive photos, dive signatures, buddies' certifications and agency memberships, shops, and boats.
 
 ## User Scenarios & Testing *(mandatory)*
 

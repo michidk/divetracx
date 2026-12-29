@@ -10,6 +10,7 @@ import {
   diveEvents,
   diveProfileSamples,
   divers,
+  diveSignatures,
   diveSites,
   dives,
   diveTypes,
@@ -435,6 +436,23 @@ export async function loadDive(diveId: string) {
         .where(eq(pictures.diveId, diveId))
         .orderBy(asc(pictures.sortOrder), asc(pictures.path))
 
+      const signatures = await transaction
+        .select({
+          id: diveSignatures.id,
+          buddyId: diveSignatures.buddyId,
+          signerFirstName: buddies.firstName,
+          signerLastName: buddies.lastName,
+          source: diveSignatures.source,
+          signedAt: diveSignatures.signedAt,
+          path: diveSignatures.path,
+          storagePath: diveSignatures.storagePath,
+          thumbnailStoragePath: diveSignatures.thumbnailStoragePath,
+        })
+        .from(diveSignatures)
+        .leftJoin(buddies, eq(diveSignatures.buddyId, buddies.id))
+        .where(eq(diveSignatures.diveId, diveId))
+        .orderBy(sql`${diveSignatures.signedAt} nulls last`, asc(diveSignatures.path))
+
       const profileSamples = await transaction
         .select({
           id: diveProfileSamples.id,
@@ -563,7 +581,7 @@ export async function loadDive(diveId: string) {
         equipment: diveEquipmentData,
         tanks: diveTanks,
         photos: divePictures.filter((picture) => picture.kind === 'photo'),
-        signatures: divePictures.filter((picture) => picture.kind === 'signature'),
+        signatures,
         profileSamples,
         events,
         sources,

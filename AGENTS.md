@@ -36,9 +36,10 @@ decisions:
 - OpenDiving synchronization is a built-in connector, not a separate service.
   Spec 009 lists what is built and its gaps; `roadmap.md` lists what is open.
 - Preserve dive-verification signatures as a supported logbook concern.
-  Imported DiveMate signature images already have a distinct picture kind
-  and a dedicated display. Native signature capture is planned, not shipped;
-  do not equate imported-image preservation with a complete signing workflow.
+  Signatures live in `dive_signatures`, apart from photos, with an optional
+  signer. Buddies sign on the dive page by drawing or importing an image;
+  DiveMate signatures are imported without a signer. Signing from a buddy's
+  own device is not built.
 - Preserve the detail advanced and technical divers need, including multiple
   cylinders, gas mixes, decompression profiles, and computer events.
 - Keep marine-life tracking out of scope. Do not add species catalogs,

@@ -19,7 +19,7 @@ const exportOptions: ExportOption[] = [
     title: 'DiveMate backup',
     description: 'A one-off DiveMate-compatible SQLite backup built from canonical data.',
     details:
-      'DDB · includes supported dives, profiles, sites, people, equipment, tanks, and pictures',
+      'DDB · includes supported dives, profiles, sites, people, equipment, tanks, pictures, and signatures',
     href: '/api/export/divemate',
     label: 'Download DDB',
     icon: Download,
@@ -28,7 +28,7 @@ const exportOptions: ExportOption[] = [
     title: 'Divetracx backup',
     description: 'A complete, versioned copy of your Divetracx database records.',
     details:
-      'JSON · dives, sites, people, equipment, tanks, pictures, certifications, and sync history',
+      'JSON · dives, sites, people, equipment, tanks, pictures, signatures, certifications, and sync history',
     href: '/api/export/json',
     label: 'Download JSON',
     icon: FileJson2,

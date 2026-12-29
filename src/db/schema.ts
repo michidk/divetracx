@@ -513,7 +513,7 @@ export const tanks = pgTable(
   (table) => [index('tanks_dive_id_index').on(table.diveId)],
 )
 
-export const pictureKind = pgEnum('picture_kind', ['photo', 'signature', 'profile'])
+export const pictureKind = pgEnum('picture_kind', ['photo', 'profile'])
 
 export const pictures = pgTable(
   'pictures',
@@ -540,6 +540,34 @@ export const pictures = pgTable(
     index('pictures_dive_id_index').on(table.diveId),
     index('pictures_site_id_index').on(table.siteId),
   ],
+)
+
+export const diveSignatureSource = pgEnum('dive_signature_source', [
+  'divemate',
+  'upload',
+  'drawn',
+])
+
+/** A buddy's verification of one dive; the signer stays empty until someone picks them. */
+export const diveSignatures = pgTable(
+  'dive_signatures',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    diveId: uuid('dive_id')
+      .notNull()
+      .references(() => dives.id, { onDelete: 'cascade' }),
+    buddyId: uuid('buddy_id').references(() => buddies.id, { onDelete: 'set null' }),
+    source: diveSignatureSource('source').notNull(),
+    // Wall-clock time where the dive happened, like dives.entry_time.
+    signedAt: timestamp('signed_at', { mode: 'string' }),
+    path: text('path').notNull(),
+    storagePath: text('storage_path').notNull(),
+    thumbnailStoragePath: text('thumbnail_storage_path'),
+    mimeType: text('mime_type'),
+    byteSize: integer('byte_size'),
+    ...auditColumns,
+  },
+  (table) => [index('dive_signatures_dive_id_index').on(table.diveId)],
 )
 
 /** Rows written before the integration layer hold an older shape; nothing reads them back. */

@@ -6,6 +6,7 @@ import {
   certifications,
   diveBuddies,
   diveProfileSamples,
+  diveSignatures,
   diveSites,
   dives,
   externalRecordLinks,
@@ -22,12 +23,14 @@ import type {
   DiveMateBuddy,
   DiveMateCertification,
   DiveMateDive,
+  DiveMatePicture,
   DiveMateProfileSample,
   DiveMateSite,
   DiveMateSnapshot,
   DiveMateSourceRecord,
   DiveMateTank,
 } from '../types'
+import type { StoredImage } from './media.server'
 import { diveMateConnector } from './sync.server'
 
 const enabled = process.env.RUN_IMPORT_INTEGRATION_TESTS === 'true'
@@ -205,12 +208,15 @@ type PreparedData = Parameters<
 >[0]['prepared']['data']
 
 /** The real DiveMate connector with the Google Drive fetch replaced by a fixture. */
-function connectorFor(data: DiveMateSnapshot): ImportingConnector<PreparedData> {
+function connectorFor(
+  data: DiveMateSnapshot,
+  storedPictures: Map<string, StoredImage> = new Map(),
+): ImportingConnector<PreparedData> {
   return {
     ...diveMateConnector,
     async prepareImport() {
       const storedMedia = {
-        pictures: new Map(),
+        pictures: storedPictures,
         certificationScans: new Map(),
       }
       return {
@@ -220,6 +226,7 @@ function connectorFor(data: DiveMateSnapshot): ImportingConnector<PreparedData> 
           ...data.certifications.map((item) => record('certification', item)),
           ...data.dives.map((item) => record('dive', item)),
           ...data.tanks.map((item) => record('tank', item)),
+          ...data.pictures.map((item) => record('picture', item)),
         ],
         data: { snapshot: data, storedMedia },
         nextState: {},
@@ -239,8 +246,31 @@ function record(entityType: string, item: DiveMateSourceRecord) {
   }
 }
 
-async function importSnapshot(data: DiveMateSnapshot) {
-  return performIncrementalImport(connectorFor(data), { trigger: 'manual' })
+async function importSnapshot(
+  data: DiveMateSnapshot,
+  storedPictures?: Map<string, StoredImage>,
+) {
+  return performIncrementalImport(connectorFor(data, storedPictures), {
+    trigger: 'manual',
+  })
+}
+
+function signature(): DiveMatePicture {
+  const path = 'DiveMate/Signatures/Signature_260901113000.png'
+  return {
+    ...source('31', { LogID: 11, Path: path }),
+    diveExternalId: '11',
+    siteExternalId: null,
+    buddyExternalId: null,
+    equipmentExternalId: null,
+    diverExternalId: null,
+    kind: 'signature',
+    path,
+    imageBytes: null,
+    mimeType: null,
+    description: null,
+    sortOrder: null,
+  }
 }
 
 async function currentDive() {
@@ -460,5 +490,49 @@ describe.skipIf(!enabled)('DiveMate entity selection', () => {
     const repairedDive = await currentDive()
     expect(repairedDive.id).toBe(original.id)
     expect(repairedDive.siteId).toBe(originalSite.id)
+  })
+
+  test('a DiveMate signature lands on its dive and keeps a signer picked later', async () => {
+    const stored = new Map([
+      [
+        '31',
+        {
+          storagePath: 'divemate/pictures/31/a.png',
+          thumbnailStoragePath: null,
+          mimeType: 'image/png',
+          byteSize: 4,
+          checksum: 'a',
+        },
+      ],
+    ])
+    const data = snapshot({
+      dives: [dive('signed', null)],
+      tanks: [],
+      profileSamples: [],
+      pictures: [signature()],
+    })
+    await importSnapshot(data, stored)
+    const [signedDive] = await getDb()
+      .select()
+      .from(dives)
+      .where(eq(dives.notes, 'signed'))
+    const [imported] = await getDb().select().from(diveSignatures)
+    expect(imported).toMatchObject({
+      diveId: signedDive?.id,
+      buddyId: null,
+      source: 'divemate',
+      signedAt: '2026-09-01 11:30:00',
+    })
+    if (!imported) throw new Error('The signature was not imported')
+
+    const [sam] = await getDb().select().from(buddies).where(eq(buddies.firstName, 'Sam'))
+    await getDb()
+      .update(diveSignatures)
+      .set({ buddyId: sam?.id })
+      .where(eq(diveSignatures.id, imported.id))
+    await importSnapshot(data, stored)
+    expect(await getDb().select().from(diveSignatures)).toEqual([
+      expect.objectContaining({ id: imported.id, buddyId: sam?.id }),
+    ])
   })
 })

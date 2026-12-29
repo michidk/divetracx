@@ -13,7 +13,7 @@ code · 🚫 out of scope on purpose
 ## 🧭 Which one?
 
 - **Divetracx:** you want DiveMate and Garmin synchronization, DiveMate
-  write-back, imported signature images, photo galleries, and a private
+  write-back, buddy signatures, photo galleries, and a private
   single-owner logbook. More integrations are the direction.
 - **OpenDiving:** you want a hosted option, more file formats, several
   accounts on one instance, separate recordings per computer, trips, or
@@ -74,7 +74,7 @@ code · 🚫 out of scope on purpose
 | People | ✅ Buddies with roles, their certifications and agency memberships | ✅ People with roles, account connections on the same instance, contacts |
 | Certifications | ✅ Own certifications and memberships with card images | ✅ C-card images, expiry reminders |
 | Credential sharing | 🟡 Generated diver-card image; choose certifications and whether to show insurance and emergency details. No links | ✅ Check-in links that expire after 24 hours and can be revoked |
-| Dive signatures | 🟡 DiveMate signature images imported and shown apart from photos. 🚧 Native signing | ❌ |
+| Dive signatures | ✅ Signature pad or imported image, a signer per signature, DiveMate signatures imported. 🚧 Signing from a buddy's device | ❌ |
 | Trips and courses | ❌ | ✅ Trips with parts; courses linked to dives and certifications |
 | Marine life | 🚫 No species catalogs or sightings | ✅ Species catalog, sightings, counts |
 | Photos | ✅ Galleries on dives, sites, and equipment | 🟡 Computer files, c-card images, portraits, species images. No general gallery |
@@ -108,7 +108,7 @@ was not found at these revisions:
 - Merging: [tests](https://github.com/michidk/divetracx/blob/84f594be1256cdeee6cee3dc952defb2c58bc703/src/modules/dives/merge.test.ts)
 - Diver card: [renderer](https://github.com/michidk/divetracx/blob/84f594be1256cdeee6cee3dc952defb2c58bc703/src/modules/profile/server/card.server.ts), [specification](https://github.com/michidk/divetracx/blob/84f594be1256cdeee6cee3dc952defb2c58bc703/specs/004-people-and-credentials/spec.md)
 - Rebreathers: [Subsurface parser](https://github.com/michidk/divetracx/blob/84f594be1256cdeee6cee3dc952defb2c58bc703/src/modules/subsurface/parser.ts), [tests](https://github.com/michidk/divetracx/blob/84f594be1256cdeee6cee3dc952defb2c58bc703/src/modules/subsurface/parser.test.ts)
-- Signatures: [DiveMate parser](src/modules/divemate/parser.ts), [fixture test](src/modules/divemate/parser.test.ts), [dive page](src/routes/dives/$diveId/-components/dive-page.tsx)
+- Signatures: [schema](src/db/schema.ts), [signatures section](src/routes/dives/$diveId/-components/signatures-section.tsx), [upload](src/modules/media/server/upload.server.ts), [DiveMate import](src/modules/divemate/server/apply-snapshot.server.ts)
 - Integrations: [connector contract](src/modules/integrations/types.ts), [registry](src/modules/integrations/registry.server.ts), [import service](src/modules/integrations/server/import-service.server.ts)
 
 **OpenDiving**

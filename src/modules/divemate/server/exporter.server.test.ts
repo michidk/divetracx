@@ -57,12 +57,17 @@ describe('canonical DiveMate export', () => {
         Profile2 TEXT, Profile3 TEXT, Profile4 TEXT, MaxPPO2 REAL,
         EquipWeight REAL, Deco INTEGER, Buddy TEXT
       );
+      CREATE TABLE Pictures (
+        ID INTEGER PRIMARY KEY, LogID INTEGER, Path TEXT, Description TEXT,
+        Graphic BLOB, UUID TEXT, Updated TEXT, DiverID INTEGER, PlaceID INTEGER,
+        BuddyID INTEGER, EquipmentID INTEGER, SortOrd INTEGER
+      );
     `)
 
     const now = new Date('2026-09-01T12:00:00Z')
     const snapshot = {
       format: 'divetracx-backup',
-      version: 20,
+      version: 21,
       exportedAt: now.toISOString(),
       data: {
         agencies: [
@@ -316,6 +321,22 @@ describe('canonical DiveMate export', () => {
         ],
         tanks: [],
         pictures: [],
+        diveSignatures: [
+          {
+            id: '77777777-7777-4777-8777-777777777777',
+            diveId: '22222222-2222-2222-2222-222222222222',
+            buddyId: null,
+            source: 'drawn',
+            signedAt: '2026-08-31 15:13:43',
+            path: 'Signatures/Signature_260831151343.png',
+            storagePath: 'uploads/signatures/x.png',
+            thumbnailStoragePath: null,
+            mimeType: 'image/png',
+            byteSize: 10,
+            createdAt: now,
+            updatedAt: now,
+          },
+        ],
         importRuns: [],
       },
     } satisfies ExportSnapshot
@@ -370,6 +391,9 @@ describe('canonical DiveMate export', () => {
       memberExternalIds: [exportedItem.externalId],
     })
     expect(exported.dives[0]?.equipmentExternalIds).toEqual([exportedItem.externalId])
+    expect(exported.pictures).toEqual([
+      expect.objectContaining({ kind: 'signature', diveExternalId: '52' }),
+    ])
     expect(exported.profileSamples).toHaveLength(2)
     expect(exported.profileSamples[1]).toMatchObject({
       elapsedSeconds: 30,

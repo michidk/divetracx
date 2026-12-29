@@ -13,6 +13,7 @@ import {
   diveEvents,
   diveProfileSamples,
   divers,
+  diveSignatures,
   diveSites,
   dives,
   diveTypes,
@@ -388,6 +389,10 @@ const repairHandlers: Record<DirectCanonicalSourceType, RepairHandler> = {
       .update(pictures)
       .set({ buddyId: repair.originalId })
       .where(eq(pictures.buddyId, repair.duplicateId))
+    await transaction
+      .update(diveSignatures)
+      .set({ buddyId: repair.originalId })
+      .where(eq(diveSignatures.buddyId, repair.duplicateId))
     await repointRemainingProvenance(transaction, repair)
     await transaction.delete(buddies).where(eq(buddies.id, repair.duplicateId))
   },
@@ -516,6 +521,10 @@ const repairHandlers: Record<DirectCanonicalSourceType, RepairHandler> = {
       .update(pictures)
       .set({ diveId: repair.originalId })
       .where(eq(pictures.diveId, repair.duplicateId))
+    await transaction
+      .update(diveSignatures)
+      .set({ diveId: repair.originalId })
+      .where(eq(diveSignatures.diveId, repair.duplicateId))
     await transaction
       .update(diveEvents)
       .set({ diveId: repair.originalId })

@@ -26,6 +26,7 @@ import { Route as ApiExportJsonRouteImport } from './routes/api/export/json'
 import { Route as ApiExportSubsurfaceRouteImport } from './routes/api/export/subsurface'
 import { Route as ApiExportUddfRouteImport } from './routes/api/export/uddf'
 import { Route as ApiImportSubsurfaceRouteImport } from './routes/api/import/subsurface'
+import { Route as ApiMediaSignatureRouteImport } from './routes/api/media/signature'
 import { Route as ApiMediaUploadRouteImport } from './routes/api/media/upload'
 import { Route as BuddiesBuddyIdIndexRouteImport } from './routes/buddies/$buddyId/index'
 import { Route as BuddiesNewIndexRouteImport } from './routes/buddies/new/index'
@@ -135,6 +136,11 @@ const ApiExportUddfRoute = ApiExportUddfRouteImport.update({
 const ApiImportSubsurfaceRoute = ApiImportSubsurfaceRouteImport.update({
   id: '/api/import/subsurface',
   path: '/api/import/subsurface',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMediaSignatureRoute = ApiMediaSignatureRouteImport.update({
+  id: '/api/media/signature',
+  path: '/api/media/signature',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMediaUploadRoute = ApiMediaUploadRouteImport.update({
@@ -287,6 +293,7 @@ export interface FileRoutesByFullPath {
   '/api/export/subsurface': typeof ApiExportSubsurfaceRoute
   '/api/export/uddf': typeof ApiExportUddfRoute
   '/api/import/subsurface': typeof ApiImportSubsurfaceRoute
+  '/api/media/signature': typeof ApiMediaSignatureRoute
   '/api/media/upload': typeof ApiMediaUploadRoute
   '/buddies/$buddyId/': typeof BuddiesBuddyIdIndexRoute
   '/buddies/new/': typeof BuddiesNewIndexRoute
@@ -331,6 +338,7 @@ export interface FileRoutesByTo {
   '/api/export/subsurface': typeof ApiExportSubsurfaceRoute
   '/api/export/uddf': typeof ApiExportUddfRoute
   '/api/import/subsurface': typeof ApiImportSubsurfaceRoute
+  '/api/media/signature': typeof ApiMediaSignatureRoute
   '/api/media/upload': typeof ApiMediaUploadRoute
   '/buddies/$buddyId': typeof BuddiesBuddyIdIndexRoute
   '/buddies/new': typeof BuddiesNewIndexRoute
@@ -376,6 +384,7 @@ export interface FileRoutesById {
   '/api/export/subsurface': typeof ApiExportSubsurfaceRoute
   '/api/export/uddf': typeof ApiExportUddfRoute
   '/api/import/subsurface': typeof ApiImportSubsurfaceRoute
+  '/api/media/signature': typeof ApiMediaSignatureRoute
   '/api/media/upload': typeof ApiMediaUploadRoute
   '/buddies/$buddyId/': typeof BuddiesBuddyIdIndexRoute
   '/buddies/new/': typeof BuddiesNewIndexRoute
@@ -422,6 +431,7 @@ export interface FileRouteTypes {
     | '/api/export/subsurface'
     | '/api/export/uddf'
     | '/api/import/subsurface'
+    | '/api/media/signature'
     | '/api/media/upload'
     | '/buddies/$buddyId/'
     | '/buddies/new/'
@@ -466,6 +476,7 @@ export interface FileRouteTypes {
     | '/api/export/subsurface'
     | '/api/export/uddf'
     | '/api/import/subsurface'
+    | '/api/media/signature'
     | '/api/media/upload'
     | '/buddies/$buddyId'
     | '/buddies/new'
@@ -510,6 +521,7 @@ export interface FileRouteTypes {
     | '/api/export/subsurface'
     | '/api/export/uddf'
     | '/api/import/subsurface'
+    | '/api/media/signature'
     | '/api/media/upload'
     | '/buddies/$buddyId/'
     | '/buddies/new/'
@@ -555,6 +567,7 @@ export interface RootRouteChildren {
   ApiExportSubsurfaceRoute: typeof ApiExportSubsurfaceRoute
   ApiExportUddfRoute: typeof ApiExportUddfRoute
   ApiImportSubsurfaceRoute: typeof ApiImportSubsurfaceRoute
+  ApiMediaSignatureRoute: typeof ApiMediaSignatureRoute
   ApiMediaUploadRoute: typeof ApiMediaUploadRoute
   BuddiesBuddyIdIndexRoute: typeof BuddiesBuddyIdIndexRoute
   BuddiesNewIndexRoute: typeof BuddiesNewIndexRoute
@@ -701,6 +714,13 @@ declare module '@tanstack/react-router' {
       path: '/api/import/subsurface'
       fullPath: '/api/import/subsurface'
       preLoaderRoute: typeof ApiImportSubsurfaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/media/signature': {
+      id: '/api/media/signature'
+      path: '/api/media/signature'
+      fullPath: '/api/media/signature'
+      preLoaderRoute: typeof ApiMediaSignatureRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/media/upload': {
@@ -899,6 +919,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiExportSubsurfaceRoute: ApiExportSubsurfaceRoute,
   ApiExportUddfRoute: ApiExportUddfRoute,
   ApiImportSubsurfaceRoute: ApiImportSubsurfaceRoute,
+  ApiMediaSignatureRoute: ApiMediaSignatureRoute,
   ApiMediaUploadRoute: ApiMediaUploadRoute,
   BuddiesBuddyIdIndexRoute: BuddiesBuddyIdIndexRoute,
   BuddiesNewIndexRoute: BuddiesNewIndexRoute,

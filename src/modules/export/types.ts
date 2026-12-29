@@ -11,6 +11,7 @@ import type {
   diveEvents,
   diveProfileSamples,
   divers,
+  diveSignatures,
   diveSites,
   dives,
   diveTypes,
@@ -25,7 +26,7 @@ import type {
 
 export interface ExportSnapshot {
   format: 'divetracx-backup'
-  version: 20
+  version: 21
   exportedAt: string
   data: {
     agencies: Array<typeof agencies.$inferSelect>
@@ -49,6 +50,7 @@ export interface ExportSnapshot {
     diveEvents: Array<typeof diveEvents.$inferSelect>
     tanks: Array<typeof tanks.$inferSelect>
     pictures: Array<typeof pictures.$inferSelect>
+    diveSignatures: Array<typeof diveSignatures.$inferSelect>
     importRuns: Array<typeof importRuns.$inferSelect>
   }
 }

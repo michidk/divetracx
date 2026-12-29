@@ -1,6 +1,6 @@
 import { eq, isNotNull } from 'drizzle-orm'
 import { closeDb, getDb } from '@/db'
-import { certifications, pictures } from '@/db/schema'
+import { certifications, diveSignatures, pictures } from '@/db/schema'
 import {
   createThumbnail,
   type ThumbnailUse,
@@ -18,7 +18,7 @@ interface ThumbnailJob {
 
 async function loadJobs(): Promise<ThumbnailJob[]> {
   const db = getDb()
-  const [pictureRows, certificationRows] = await Promise.all([
+  const [pictureRows, signatureRows, certificationRows] = await Promise.all([
     db
       .select({
         id: pictures.id,
@@ -27,6 +27,13 @@ async function loadJobs(): Promise<ThumbnailJob[]> {
       })
       .from(pictures)
       .where(isNotNull(pictures.storagePath)),
+    db
+      .select({
+        id: diveSignatures.id,
+        originalPath: diveSignatures.storagePath,
+        thumbnailPath: diveSignatures.thumbnailStoragePath,
+      })
+      .from(diveSignatures),
     db
       .select({
         id: certifications.id,
@@ -53,6 +60,23 @@ async function loadJobs(): Promise<ThumbnailJob[]> {
           .update(pictures)
           .set({ thumbnailStoragePath: thumbnailPath, updatedAt: new Date() })
           .where(eq(pictures.id, row.id))
+      },
+    })
+  }
+
+  for (const row of signatureRows) {
+    const thumbnailPath = row.thumbnailPath ?? thumbnailPathFor(row.originalPath)
+    jobs.push({
+      label: `signature ${row.id}`,
+      originalPath: row.originalPath,
+      thumbnailPath,
+      use: 'photo',
+      recordPath: async () => {
+        if (row.thumbnailPath) return
+        await db
+          .update(diveSignatures)
+          .set({ thumbnailStoragePath: thumbnailPath, updatedAt: new Date() })
+          .where(eq(diveSignatures.id, row.id))
       },
     })
   }

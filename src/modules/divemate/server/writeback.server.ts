@@ -120,6 +120,7 @@ async function createDiveMateExportFile() {
       snapshot.data.dives,
       snapshot.data.tanks,
       snapshot.data.pictures,
+      snapshot.data.diveSignatures,
     ].reduce((total, rows) => total + rows.length, 0)
     return {
       file: {

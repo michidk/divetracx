@@ -26,7 +26,6 @@ const decimalString = (unit: string) =>
 const isoDate = z.string().nullable().describe('Calendar date as YYYY-MM-DD')
 const isoTimestamp = z.string().nullable().describe('ISO 8601 timestamp')
 
-// Photos and signatures are the same picture rows, split by kind.
 const pictureElement = z.looseObject({
   id: z.string(),
   kind: optionalText,
@@ -310,7 +309,19 @@ export const getDiveOutput = z.looseObject({
     }),
   ),
   photos: z.array(pictureElement),
-  signatures: z.array(pictureElement),
+  signatures: z.array(
+    z.looseObject({
+      id: z.string(),
+      buddyId: z.string().nullable().describe('The buddy who signed, when known'),
+      signerFirstName: optionalText,
+      signerLastName: optionalText,
+      source: z.enum(['divemate', 'upload', 'drawn']),
+      signedAt: z.string().nullable().describe('Local wall-clock time of signing'),
+      path: optionalText,
+      storagePath: optionalText,
+      thumbnailStoragePath: optionalText,
+    }),
+  ),
   sources: z.array(
     z.looseObject({
       integrationKey: optionalText,

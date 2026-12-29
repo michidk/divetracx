@@ -198,6 +198,15 @@ adds upload and removal; failures show inline in red. Profile and buddy avatars
 fall back to the bundled illustrated diver (`src/assets/diver-fallback.png`),
 never to initials or an empty box.
 
+Signatures sit in their own dive-page section, not the photo gallery. Each
+shows on a white `aspect-[2/1]` tile with `object-contain`, because ink is
+dark on a transparent background in both themes; the lightbox puts images on
+white for the same reason. Below it are a signer select (dive buddies plus
+"Unknown signer"), a source badge, and the signing time. Adding one opens a
+dialog with the dive summary, the signer, and a Draw / Import image toggle;
+the pad is a `h-56` white canvas with Undo and Clear. The People card marks
+buddies who signed with a "Signed" badge.
+
 ### Certification cards
 
 `CertificationCard` renders a physical-card-shaped surface with the teal

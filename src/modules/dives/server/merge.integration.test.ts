@@ -7,6 +7,7 @@ import {
   diveEquipment,
   diveMerges,
   diveProfileSamples,
+  diveSignatures,
   dives,
   equipment,
   externalRecordLinks,
@@ -227,6 +228,12 @@ describe.skipIf(!enabled)('mergeDivesInto database contract', () => {
       { diveId: source.id, path: 'source-0.jpg', sortOrder: 0 },
       { diveId: source.id, path: 'source-1.jpg', sortOrder: 1 },
     ])
+    await db.insert(diveSignatures).values({
+      diveId: source.id,
+      source: 'divemate',
+      path: 'Signatures/Signature_260110093000.png',
+      storagePath: 'divemate/pictures/1/a.png',
+    })
 
     // External provenance pointing at the source dive.
     await db.insert(integrations).values({
@@ -344,6 +351,13 @@ describe.skipIf(!enabled)('mergeDivesInto database contract', () => {
     expect(finalEquipment.map((row) => row.equipmentId).sort()).toEqual(
       [sharedGear.id, sourceOnlyGear.id].sort(),
     )
+
+    // The source dive's signature verifies the merged dive now.
+    expect(
+      (await db.select({ diveId: diveSignatures.diveId }).from(diveSignatures)).map(
+        (row) => row.diveId,
+      ),
+    ).toEqual([keeper.id])
 
     // Pictures: all moved to the keeper, ordered after the keeper's own.
     const finalPictures = await db

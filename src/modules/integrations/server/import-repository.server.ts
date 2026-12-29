@@ -13,6 +13,7 @@ import {
   diveEvents,
   diveProfileSamples,
   divers,
+  diveSignatures,
   diveSites,
   dives,
   diveTypes,
@@ -40,6 +41,7 @@ import { hashExternalRecord } from './record-hash.server'
 
 const CANONICAL_DELETE_ORDER = [
   'picture',
+  'signature',
   'certification',
   'dive_event',
   'profile_sample',
@@ -72,6 +74,9 @@ async function deleteCanonicalRows(
   switch (entityType) {
     case 'picture':
       await transaction.delete(pictures).where(inArray(pictures.id, ids))
+      return
+    case 'signature':
+      await transaction.delete(diveSignatures).where(inArray(diveSignatures.id, ids))
       return
     case 'certification':
       await transaction.delete(certifications).where(inArray(certifications.id, ids))
@@ -149,7 +154,12 @@ async function canonicalIdsInUse(
       equipmentSetItems.equipmentId,
       pictures.equipmentId,
     ],
-    buddy: [diveBuddies.buddyId, certifications.instructorBuddyId, pictures.buddyId],
+    buddy: [
+      diveBuddies.buddyId,
+      certifications.instructorBuddyId,
+      pictures.buddyId,
+      diveSignatures.buddyId,
+    ],
     shop: [dives.shopId],
     dive_type: [dives.diveTypeId],
     dive_site: [dives.siteId, pictures.siteId],

@@ -19,7 +19,6 @@ import {
   Waves,
 } from 'lucide-react'
 import { PhotoManager } from '@/components/photo-manager'
-import { PictureGallery } from '@/components/picture-gallery'
 import { StatCard } from '@/components/stat-card'
 import { Badge } from '@/components/ui/badge'
 import { mediaUrl } from '@/lib/public-url'
@@ -37,6 +36,7 @@ import {
 import type { getDive } from '@/modules/dives/server/queries'
 import { DiveProfileChart } from './dive-profile-chart'
 import { ManualDiveDiagram } from './manual-dive-diagram'
+import { SignaturesSection } from './signatures-section'
 
 type DiveData = NonNullable<Awaited<ReturnType<typeof getDive>>>
 
@@ -573,18 +573,7 @@ export function DivePage({ dive }: { dive: DiveData }) {
             <PhotoManager target="dive" targetId={dive.id} pictures={dive.photos} />
           </section>
 
-          {dive.signatures.length > 0 ? (
-            <section className="rounded-2xl border border-border bg-card p-6 md:p-8">
-              <div className="flex items-center gap-3">
-                <ImageIcon className="text-primary" size={21} aria-hidden="true" />
-                <h2 className="text-xl font-semibold">Signatures</h2>
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Dive verification signatures imported from DiveMate.
-              </p>
-              <PictureGallery pictures={dive.signatures} />
-            </section>
-          ) : null}
+          <SignaturesSection dive={dive} />
 
           {dive.notes ? (
             <section className="rounded-2xl border border-border bg-card p-6 md:p-8">
@@ -675,6 +664,11 @@ export function DivePage({ dive }: { dive: DiveData }) {
                           <span className="text-xs font-normal text-muted-foreground">
                             {diveBuddyRoleLabel(buddy.role)}
                           </span>
+                          {dive.signatures.some(
+                            (signature) => signature.buddyId === buddy.id,
+                          ) ? (
+                            <Badge variant="accent">Signed</Badge>
+                          ) : null}
                         </span>
                       ))}
                     </span>

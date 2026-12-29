@@ -154,7 +154,20 @@ export function rewriteDiveMateDatabase(
   const diveTypeIds = assignDiveMateIds(data.diveTypes, () => 'dive_type', sourceIds)
   const diveIds = assignDiveMateIds(data.dives, () => 'dive', sourceIds)
   const tankIds = assignDiveMateIds(data.tanks, () => 'tank', sourceIds)
-  const pictureIds = assignDiveMateIds(data.pictures, () => 'picture', sourceIds)
+  // DiveMate keeps signatures among its pictures and tells them apart by path.
+  const pictureRows = [
+    ...data.pictures,
+    ...data.diveSignatures.map((row) => ({
+      ...row,
+      siteId: null,
+      buddyId: null,
+      equipmentId: null,
+      diverId: null,
+      description: null,
+      sortOrder: null,
+    })),
+  ]
+  const pictureIds = assignDiveMateIds(pictureRows, () => 'picture', sourceIds)
   const buddyIdsByDive = new Map<string, number[]>()
   const buddyNamesByDive = new Map<string, string[]>()
   const diveTeamByDive = new Map<string, DiveTeamMember[]>()
@@ -431,7 +444,7 @@ export function rewriteDiveMateDatabase(
       replaceTable(
         database,
         'Pictures',
-        data.pictures.map((row) => ({
+        pictureRows.map((row) => ({
           ID: pictureIds.get(row.id),
           UUID: row.id,
           Updated: row.updatedAt,

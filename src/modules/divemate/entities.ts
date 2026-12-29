@@ -82,7 +82,7 @@ export const DIVEMATE_ENTITIES: readonly IntegrationEntity[] = [
     key: 'pictures',
     label: 'Pictures',
     description:
-      'Photos attached to dives, sites, buddies, gear, and your profile. A picture is skipped when its owner is switched off.',
+      'Photos attached to dives, sites, buddies, gear, and your profile, and dive signatures. A picture is skipped when its owner is switched off.',
     recordTypes: ['picture'],
   },
 ]

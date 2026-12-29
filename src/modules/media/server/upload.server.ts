@@ -4,9 +4,18 @@ import { createHash } from 'node:crypto'
 import { and, eq, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { getDb } from '@/db'
-import { buddies, divers, diveSites, dives, equipment, pictures } from '@/db/schema'
+import {
+  buddies,
+  divers,
+  diveSignatures,
+  diveSites,
+  dives,
+  equipment,
+  pictures,
+} from '@/db/schema'
 import { createThumbnail, thumbnailPathFor } from '@/lib/server/thumbnail.server'
 import { getStorage } from '@/lib/storage'
+import { diveMateSignaturePath } from '@/modules/divemate/signature'
 
 const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -181,4 +190,71 @@ export async function handlePhotoUpload(request: Request): Promise<Response> {
   }
 
   return Response.json({ uploaded })
+}
+
+const signatureUploadSchema = z.object({
+  diveId: z.string().uuid(),
+  buddyId: z.string().uuid().nullable(),
+  source: z.enum(['upload', 'drawn']),
+  // The signer's wall-clock time, matching how dives record theirs.
+  signedAt: z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
+})
+
+export async function handleSignatureUpload(request: Request): Promise<Response> {
+  let formData: FormData
+  try {
+    formData = await request.formData()
+  } catch {
+    return errorResponse(400, 'Expected a multipart form upload')
+  }
+  const parsed = signatureUploadSchema.safeParse({
+    diveId: formData.get('diveId'),
+    buddyId: formData.get('buddyId') || null,
+    source: formData.get('source'),
+    signedAt: formData.get('signedAt'),
+  })
+  if (!parsed.success) return errorResponse(400, 'Invalid signature')
+  const { diveId, buddyId, source, signedAt } = parsed.data
+  if (!(await targetExists('dive', diveId))) {
+    return errorResponse(404, 'The dive was not found')
+  }
+  if (buddyId && !(await targetExists('buddy', buddyId))) {
+    return errorResponse(404, 'The buddy was not found')
+  }
+  const file = formData.get('file')
+  if (!(file instanceof File)) return errorResponse(400, 'No signature was uploaded')
+  const extension = ALLOWED_IMAGE_TYPES[file.type]
+  if (!extension)
+    return errorResponse(415, `${file.name || 'The file'} is not a supported image`)
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return errorResponse(413, `${file.name || 'The file'} exceeds 25 MB`)
+  }
+
+  const arrayBuffer = await file.arrayBuffer()
+  const bytes = new Uint8Array(arrayBuffer)
+  const hash = createHash('sha256').update(bytes).digest('hex')
+  const storagePath = `uploads/signatures/${diveId}/${hash}.${extension}`
+  const thumbnailStoragePath = thumbnailPathFor(storagePath)
+  const thumbnail = await createThumbnail(bytes, 'photo')
+  const storage = getStorage()
+  await storage.upload(new Blob([arrayBuffer], { type: file.type }), storagePath)
+  await storage.upload(
+    new Blob([new Uint8Array(thumbnail).buffer], { type: 'image/webp' }),
+    thumbnailStoragePath,
+  )
+  const [row] = await getDb()
+    .insert(diveSignatures)
+    .values({
+      diveId,
+      buddyId,
+      source,
+      signedAt,
+      path: diveMateSignaturePath(signedAt, extension),
+      storagePath,
+      thumbnailStoragePath,
+      mimeType: file.type,
+      byteSize: bytes.byteLength,
+    })
+    .returning({ id: diveSignatures.id })
+  return Response.json({ id: row?.id })
 }

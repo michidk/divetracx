@@ -8,6 +8,7 @@ import {
   diveEquipment,
   diveMerges,
   diveProfileSamples,
+  diveSignatures,
   diveSites,
   dives,
   diveTypes,
@@ -536,6 +537,10 @@ export async function mergeDivesInto(targetDiveId: string, sourceDiveIds: string
         .where(eq(pictures.diveId, segment.dive.id))
         .returning({ id: pictures.id })
       photoSortOrder += movedPhotos.length
+      await transaction
+        .update(diveSignatures)
+        .set({ diveId: keeperId, updatedAt: new Date() })
+        .where(eq(diveSignatures.diveId, segment.dive.id))
 
       mergeRows.push({
         targetDiveId: keeperId,

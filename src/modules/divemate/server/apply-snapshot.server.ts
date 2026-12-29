@@ -11,6 +11,7 @@ import {
   diveEquipment,
   diveProfileSamples,
   divers,
+  diveSignatures,
   diveSites,
   dives,
   diveTypes,
@@ -31,7 +32,8 @@ import {
   formatDiveMateInstructor,
   normalizeDiveMateInstructorName,
 } from '../instructor'
-import type { DiveMateSnapshot } from '../types'
+import { diveMateSignatureTime } from '../signature'
+import type { DiveMatePicture, DiveMateSnapshot } from '../types'
 import type { StoredDiveMateMedia, StoredImage } from './media.server'
 
 export interface SnapshotApplyContext {
@@ -852,6 +854,45 @@ interface ApplyPicturesDeps {
   storedPictures: ReadonlyMap<string, StoredImage>
 }
 
+/** DiveMate keeps signatures among its pictures; Divetracx keeps them per dive. */
+async function applySignature(
+  tx: DatabaseTransaction,
+  item: DiveMatePicture,
+  stored: StoredImage | undefined,
+  context: SnapshotApplyContext,
+  diveIds: ReadonlyMap<string, string>,
+) {
+  const existingId = context.canonicalId('picture', item.externalId, 'signature')
+  if (!stored) {
+    if (existingId)
+      await tx.delete(diveSignatures).where(eq(diveSignatures.id, existingId))
+    await context.unlink('picture', item.externalId, ['signature'])
+    return
+  }
+  const diveId = item.diveExternalId ? diveIds.get(item.diveExternalId) : undefined
+  if (!diveId || !context.shouldApply('picture', item.externalId)) return
+  // DiveMate never records who signed, so a signer picked here is left alone.
+  const values = {
+    diveId,
+    source: 'divemate' as const,
+    signedAt: diveMateSignatureTime(item.path),
+    path: item.path,
+    storagePath: stored.storagePath,
+    thumbnailStoragePath: stored.thumbnailStoragePath,
+    mimeType: stored.mimeType,
+    byteSize: stored.byteSize,
+    updatedAt: new Date(),
+  }
+  const [row] = existingId
+    ? await tx
+        .update(diveSignatures)
+        .set(values)
+        .where(eq(diveSignatures.id, existingId))
+        .returning({ id: diveSignatures.id })
+    : await tx.insert(diveSignatures).values(values).returning({ id: diveSignatures.id })
+  if (row) await context.link('picture', item.externalId, 'signature', row.id)
+}
+
 async function applyPictures(
   tx: DatabaseTransaction,
   snapshot: DiveMateSnapshot,
@@ -869,6 +910,10 @@ async function applyPictures(
   for (const item of enabled('pictures') ? snapshot.pictures : []) {
     context.signal.throwIfAborted()
     const stored = deps.storedPictures.get(item.externalId)
+    if (item.kind === 'signature') {
+      await applySignature(tx, item, stored, context, deps.diveIds)
+      continue
+    }
     const existingId = context.canonicalId('picture', item.externalId, 'picture')
     if (!stored) {
       if (existingId) await tx.delete(pictures).where(eq(pictures.id, existingId))
